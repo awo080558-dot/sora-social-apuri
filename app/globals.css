@@ -1564,13 +1564,14 @@ button[aria-label*="戻る"]:after{
   transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease;
 }
 .reference-discover .genre-discovery .category-tabs button:nth-child(n){background:#eef9ff}
+.reference-discover .genre-discovery .category-tabs .all-genres{display:none!important}
 .reference-discover .genre-discovery .category-tabs button.active{
   opacity:1;
   transform:none;
-  border-color:#b9d9eb;
-  background:#eef9ff!important;
-  color:#173f58;
-  box-shadow:0 4px 10px rgba(31,86,116,.09);
+  border-color:#2d7fe8;
+  background:linear-gradient(135deg,#2d7fe8,#5d65f5)!important;
+  color:#fff;
+  box-shadow:0 5px 14px rgba(45,127,232,.24);
 }
 .reference-discover .genre-discovery:not(.has-selection) .category-tabs button:not(.active){
   opacity:.45;
@@ -1611,13 +1612,13 @@ button[aria-label*="戻る"]:after{
   justify-content:flex-start;
   gap:8px;
   padding:0 17px 0 7px;
-  border:1px solid #b9d9eb;
+  border:1px solid #2d7fe8;
   border-radius:999px;
-  background:#eef8fd;
-  color:#174b69;
+  background:linear-gradient(135deg,#2d7fe8,#5d65f5);
+  color:#fff;
   font-size:11px;
   font-weight:900;
-  box-shadow:0 3px 9px rgba(32,76,101,.09);
+  box-shadow:0 5px 14px rgba(45,127,232,.24);
 }
 .selected-genre-tab .category-weather-mark{
   width:30px;
