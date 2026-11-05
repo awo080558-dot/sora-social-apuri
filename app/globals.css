@@ -1574,7 +1574,7 @@ button[aria-label*="戻る"]:after{
   box-shadow:0 5px 14px rgba(45,127,232,.24);
 }
 .reference-discover .genre-discovery:not(.has-selection) .category-tabs button:not(.active){
-  opacity:.45;
+  opacity:1;
 }
 .reference-discover .genre-discovery:not(.has-selection) .category-tabs button.active{
   opacity:1;

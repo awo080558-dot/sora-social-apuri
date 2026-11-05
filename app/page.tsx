@@ -325,6 +325,8 @@ export default function HomePage(){
   const [category,setCategory]=useState<Category>("スポーツ");
   const [allGenresSelected,setAllGenresSelected]=useState(true);
   const [genreSelected,setGenreSelected]=useState(false);
+  // Keep the full genre strip visible after a selection; the selected item is highlighted in place.
+  useEffect(()=>{if(genreSelected)setGenreSelected(false)},[genreSelected]);
   const [trendDay,setTrendDay]=useState(trendDays.length-1);
   const [mapMode,setMapMode]=useState(false);
   const [selectedAccount,setSelectedAccount]=useState<Account|null>(null);
