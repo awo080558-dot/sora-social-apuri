@@ -69,6 +69,21 @@ const replyThreads:Record<number,ThreadReply[]> = {
   103:[{name:"各駅停車",handle:"@local_train",body:"予定を決めない旅だからこそ出会える景色ですね。",time:"22時間前",avatarClass:3},{name:"海の見える駅",handle:"@sea_station",body:"窓から見えた海で途中下車するの、すてきです。",time:"20時間前",avatarClass:6}],
 };
 
+const realisticReplyAccounts=[
+  ["佐藤美咲","@misa_sato"],["田中悠斗","@yuto_tanaka"],["山本彩香","@ayaka_y"],["鈴木大地","@daichi_suzuki"],
+  ["中村里奈","@rina_nakamura"],["高橋健太","@kenta_takahashi"],["伊藤結衣","@yui_ito"],["小林直人","@naoto_kobayashi"],
+  ["加藤真由","@mayu_kato"],["渡辺翔太","@shota_watanabe"],["吉田葵","@aoi_yoshida"],["森七海","@nana_mori"],
+  ["松本亮","@ryo_matsumoto"],["井上奈緒","@nao_inoue"],["木村拓海","@takumi_kimura"],["林さやか","@sayaka_hayashi"],
+  ["清水亮介","@ryosuke_shimizu"],["斎藤花","@hana_saito"],["岡田遼","@ryo_okada"],["石井麻衣","@mai_ishii"],
+  ["近藤淳","@jun_kondo"],["藤田理恵","@rie_fujita"],["岡本隼人","@hayato_okamoto"],["福田かな","@kana_fukuda"],
+];
+
+function naturalReplyIdentity(reply:ThreadReply,index:number){
+  const seed=[...reply.handle].reduce((sum,char)=>sum+char.charCodeAt(0),index);
+  const [name,handle]=realisticReplyAccounts[seed%realisticReplyAccounts.length];
+  return {name,handle};
+}
+
 function repliesForPost(post:Post):ThreadReply[]{
   const requested=Number(post.replies);
   if(!Number.isFinite(requested)||requested<=0)return [];
@@ -118,7 +133,7 @@ function repliesForPost(post:Post):ThreadReply[]{
     const name=names[(post.id+index)%names.length];
     prepared.push({name,handle:`@reply_${post.id}_${index+1}`,body:bodies[(post.id*3+index)%bodies.length],time:`${index+1}時間前`,avatarClass:((post.id+index)%6)+1});
   }
-  return prepared;
+  return prepared.map((reply,index)=>({...reply,...naturalReplyIdentity(reply,index)}));
 }
 
 const weatherInfo = {
