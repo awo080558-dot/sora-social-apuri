@@ -577,14 +577,12 @@
 .sora-app>.main-nav svg{width:23px;height:23px;fill:none}
 .sora-app>.main-nav button.active{color:#2c73be}
 .sora-app>.main-nav button.active svg{filter:drop-shadow(0 3px 5px rgba(44,115,190,.22))}
-@keyframes nav-active-pop{
-  0%{transform:translateY(0) scale(1)}
-  55%{transform:translateY(-5px) scale(1.14)}
-  100%{transform:translateY(-3px) scale(1.08)}
+.sora-app>.main-nav button svg,
+.sora-app:has(>.timeline-area)>nav.main-nav button svg{
+  transition:transform .32s ease;
 }
 .sora-app>.main-nav button.active svg,
 .sora-app:has(>.timeline-area)>nav.main-nav button.active svg{
-  animation:nav-active-pop .5s cubic-bezier(.2,.85,.3,1.2) both;
   transform:translateY(-3px) scale(1.08);
 }
 
