@@ -597,6 +597,17 @@
 .sora-app>.main-nav svg{width:23px;height:23px;fill:none}
 .sora-app>.main-nav button.active{color:#2c73be}
 .sora-app>.main-nav button.active svg{filter:drop-shadow(0 3px 5px rgba(44,115,190,.22))}
+@keyframes nav-icon-pop-in{
+  0%{opacity:0;transform:translateY(10px) scale(.62)}
+  62%{opacity:1;transform:translateY(-3px) scale(1.1)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.sora-app>.main-nav button svg{animation:nav-icon-pop-in .46s cubic-bezier(.2,.85,.3,1.25) both}
+.sora-app>.main-nav button:nth-child(1) svg{animation-delay:.04s}
+.sora-app>.main-nav button:nth-child(2) svg{animation-delay:.14s}
+.sora-app>.main-nav button:nth-child(3) svg{animation-delay:.24s}
+.sora-app>.main-nav button:nth-child(4) svg{animation-delay:.34s}
+@media(prefers-reduced-motion:reduce){.sora-app>.main-nav button svg{animation:none}}
 
 /* 検索画面も選択中の天気と連動 */
 .reference-discover.search-weather-bg{
