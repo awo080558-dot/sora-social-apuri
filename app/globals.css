@@ -577,16 +577,6 @@
 .sora-app>.main-nav svg{width:23px;height:23px;fill:none}
 .sora-app>.main-nav button.active{color:#2c73be}
 .sora-app>.main-nav button.active svg{filter:drop-shadow(0 3px 5px rgba(44,115,190,.22))}
-@keyframes nav-icon-pop-in{
-  0%{opacity:0;transform:translateY(14px) scale(.52)}
-  52%{opacity:1;transform:translateY(-5px) scale(1.14)}
-  100%{opacity:1;transform:translateY(0) scale(1)}
-}
-.sora-app>.main-nav button svg{animation:nav-icon-pop-in .72s cubic-bezier(.2,.85,.3,1.25) both}
-.sora-app>.main-nav button:nth-child(1) svg{animation-delay:.08s}
-.sora-app>.main-nav button:nth-child(2) svg{animation-delay:.30s}
-.sora-app>.main-nav button:nth-child(3) svg{animation-delay:.52s}
-.sora-app>.main-nav button:nth-child(4) svg{animation-delay:.74s}
 @keyframes nav-active-pop{
   0%{transform:translateY(0) scale(1)}
   55%{transform:translateY(-5px) scale(1.14)}
