@@ -585,6 +585,7 @@
 .sora-app>.main-nav button.active svg,
 .sora-app:has(>.timeline-area)>nav.main-nav button.active svg{
   animation:nav-active-pop .5s cubic-bezier(.2,.85,.3,1.2) both;
+  transform:translateY(-3px) scale(1.08);
 }
 
 /* 検索画面も選択中の天気と連動 */
