@@ -583,7 +583,7 @@
 }
 .sora-app>.main-nav button.active svg,
 .sora-app:has(>.timeline-area)>nav.main-nav button.active svg{
-  transform:translateY(-3px) scale(1.08);
+  transform:translateY(-6px) scale(1.22);
 }
 
 /* 検索画面も選択中の天気と連動 */
