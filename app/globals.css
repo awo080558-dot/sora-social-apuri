@@ -933,7 +933,7 @@
   backdrop-filter:blur(8px);
   -webkit-backdrop-filter:blur(8px);
 }
-.other-cover-weather span{display:flex;flex:1;align-items:center;justify-content:center;gap:3px}
+.other-cover-weather span{display:flex;flex:1;align-items:center;justify-content:flex-start;gap:8px;min-width:0}
 .other-cover-weather svg{width:16px;height:16px;stroke-width:2.4}
 .other-cover-weather strong{font-size:10px;line-height:1}
 .profile-main,
@@ -1887,8 +1887,8 @@ button[aria-label*="戻る"]:after{
   justify-content:space-between;
 }
 .other-profile-name-row .other-cover-weather{
-  flex:0 0 185px;
-  width:185px;
+  flex:0 0 230px;
+  width:230px;
   height:38px;
 }
 .other-profile-name-row .other-cover-weather svg{
