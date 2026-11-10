@@ -70,12 +70,12 @@ const replyThreads:Record<number,ThreadReply[]> = {
 };
 
 const realisticReplyAccounts=[
-  ["佐藤美咲","@misa_sato"],["田中悠斗","@yuto_tanaka"],["山本彩香","@ayaka_y"],["鈴木大地","@daichi_suzuki"],
-  ["中村里奈","@rina_nakamura"],["高橋健太","@kenta_takahashi"],["伊藤結衣","@yui_ito"],["小林直人","@naoto_kobayashi"],
-  ["加藤真由","@mayu_kato"],["渡辺翔太","@shota_watanabe"],["吉田葵","@aoi_yoshida"],["森七海","@nana_mori"],
-  ["松本亮","@ryo_matsumoto"],["井上奈緒","@nao_inoue"],["木村拓海","@takumi_kimura"],["林さやか","@sayaka_hayashi"],
-  ["清水亮介","@ryosuke_shimizu"],["斎藤花","@hana_saito"],["岡田遼","@ryo_okada"],["石井麻衣","@mai_ishii"],
-  ["近藤淳","@jun_kondo"],["藤田理恵","@rie_fujita"],["岡本隼人","@hayato_okamoto"],["福田かな","@kana_fukuda"],
+  ["みかん","@mikan_days"],["ひなた","@hinata_note"],["ねこ派","@cat_is_best"],["たまご","@tamago_room"],
+  ["こまち","@komachi_27"],["あお","@ao_to_umi"],["しおり","@shiori_log"],["まる","@maru_maru"],
+  ["ゆう","@yu_no_hibi"],["はな","@hana__memo"],["そら豆","@soramame_"],["こはる","@koharu_days"],
+  ["くろねこ","@kuroneko_camera"],["おもち","@omochi_life"],["なつめ","@natsume_tea"],["ペンギン","@penguin_walk"],
+  ["りんご","@ringo_toast"],["すず","@suzu_record"],["まどか","@madoka_gram"],["トマト","@tomato_box"],
+  ["ゆっくり","@slowly_today"],["つばめ","@tsubame_trip"],["ふうせん","@fusen_note"],["こよみ","@koyomi_days"],
 ];
 
 function naturalReplyIdentity(reply:ThreadReply,index:number){
@@ -201,6 +201,26 @@ const rotatingPosts:Post[] = [
   {id:216,weather:"storm",name:"画面を閉じる",handle:"@close_the_feed",avatar:"📵",time:"24分前",body:"強い言葉ばかりが目に入って、冷静に読めなくなってきた。落ち着くまでタイムラインを閉じる。",replies:"9",reposts:"4",likes:"79",views:"598"},
 ];
 
+const naturalPostAliases=[
+  ["まめ","@mame_check"],["みずたま","@mizutama_log"],["ねこ好き","@neko_to_hibi"],["ひとこと","@hitokoto_note"],
+  ["あおい空","@aozora_17"],["こはる日和","@koharu_biyori"],["おもち","@omochi_days"],["しろくま","@shirokuma_log"],
+  ["ゆるくいく","@yuruku_iku"],["すずめ","@suzume_camera"],["帰り道","@kaerimichi_3"],["みかん箱","@mikan_bako"],
+  ["たまに書く","@tama_ni_kaku"],["夜のメモ","@yoru_no_memo"],["あさごはん","@asa_gohan_log"],["山とコーヒー","@yama_coffee"],
+  ["ふつうの日","@futsuu_no_hi"],["うたた寝","@utatan_e"],["本棚のすみ","@hondana_sumi"],["青い傘","@aoi_kasa"],
+  ["こぐま","@koguma_walk"],["つぶやき帳","@tsubuyaki_cho"],["まるい月","@marui_tsuki"],["休日の人","@kyujitsu_no_hito"],
+];
+const fixedPostAliases:Record<string,[string,string]>={
+  "@source_first":["しろくま","@shirokuma_log"],
+  "@checking_facts":["まめ","@mame_check"],
+};
+function naturalPostIdentity(post:Post):Post{
+  const fixed=fixedPostAliases[post.handle];
+  if(fixed)return {...post,name:fixed[0],handle:fixed[1]};
+  const seed=[...post.handle].reduce((sum,char)=>sum+char.charCodeAt(0),post.id);
+  const [name,handle]=naturalPostAliases[seed%naturalPostAliases.length];
+  return {...post,name,handle};
+}
+
 function shuffled<T>(items:T[]):T[]{
   const result=[...items];
   for(let index=result.length-1;index>0;index--){
@@ -212,7 +232,7 @@ function shuffled<T>(items:T[]):T[]{
 
 function createOpeningPosts():Post[]{
   const pool=[...posts,...rotatingPosts];
-  return weatherOrder.flatMap(key=>shuffled(pool.filter(post=>post.weather===key)).slice(0,6));
+  return weatherOrder.flatMap(key=>shuffled(pool.filter(post=>post.weather===key)).slice(0,6)).map(naturalPostIdentity);
 }
 
 const followers = [
@@ -329,7 +349,7 @@ const trendStories:Record<Category,string[][]> = {
 export default function HomePage(){
   const [weather,setWeather]=useState<Weather>("sunny");
   const [view,setView]=useState<View>("timeline");
-  const [openingPosts,setOpeningPosts]=useState<Post[]>(posts);
+  const [openingPosts,setOpeningPosts]=useState<Post[]>(posts.map(naturalPostIdentity));
   const [liked,setLiked]=useState<number[]>([]);
   const [reposted,setReposted]=useState<number[]>([]);
   const [repostMenuTarget,setRepostMenuTarget]=useState<Post|null>(null);
