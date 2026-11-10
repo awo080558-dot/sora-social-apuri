@@ -348,7 +348,6 @@ const trendStories:Record<Category,string[][]> = {
 
 export default function HomePage(){
   const [weather,setWeather]=useState<Weather>("sunny");
-  const [weatherPulse,setWeatherPulse]=useState<Weather|null>(null);
   const [view,setView]=useState<View>("timeline");
   const [openingPosts,setOpeningPosts]=useState<Post[]>(posts.map(naturalPostIdentity));
   const [liked,setLiked]=useState<number[]>([]);
@@ -712,12 +711,6 @@ export default function HomePage(){
     if(weather===next)return;
     changeWeather(next);
   };
-  const pulseWeather=(next:Weather)=>{
-    setWeatherPulse(next);
-    setWeatherWithSlide(next);
-    setView("timeline");
-    window.setTimeout(()=>setWeatherPulse(current=>current===next?null:current),420);
-  };
   const weatherAtStep=(step:number)=>{
     const index=weatherOrder.indexOf(weather);
     const nextIndex=index+step;
@@ -1048,7 +1041,7 @@ export default function HomePage(){
     </header>
 
     <nav className="weather-tabs" aria-label="タイムラインの感情を選択">
-      {weatherOrder.map(key=><button key={key} className={`${weather===key?"active":""} ${weatherPulse===key?"pulse":""}`} onClick={()=>pulseWeather(key)} aria-label={weatherInfo[key].label}><SearchWeatherMark weather={key}/></button>)}
+      {weatherOrder.map(key=><button key={key} className={weather===key?"active":""} onClick={()=>{setWeatherWithSlide(key);setView("timeline")}} aria-label={weatherInfo[key].label}><SearchWeatherMark weather={key}/></button>)}
     </nav></>}
 
     {view==="timeline"&&dragPreviewWeather&&dragOffset!==0&&<div aria-hidden="true" className={`timeline-area weather-bg ${dragPreviewWeather} weather-adjacent-preview`} style={{transform:`translateX(${dragOffset+(dragOffset>0?-dragWidth:dragWidth)}px)`}}>
