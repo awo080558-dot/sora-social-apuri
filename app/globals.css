@@ -607,6 +607,15 @@
 .sora-app>.main-nav button:nth-child(2) svg{animation-delay:.30s}
 .sora-app>.main-nav button:nth-child(3) svg{animation-delay:.52s}
 .sora-app>.main-nav button:nth-child(4) svg{animation-delay:.74s}
+@keyframes nav-active-pop{
+  0%{transform:translateY(0) scale(1)}
+  55%{transform:translateY(-5px) scale(1.14)}
+  100%{transform:translateY(-3px) scale(1.08)}
+}
+.sora-app>.main-nav button.active svg,
+.sora-app:has(>.timeline-area)>nav.main-nav button.active svg{
+  animation:nav-active-pop .5s cubic-bezier(.2,.85,.3,1.2) both;
+}
 
 /* 検索画面も選択中の天気と連動 */
 .reference-discover.search-weather-bg{
