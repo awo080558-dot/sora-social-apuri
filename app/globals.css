@@ -464,6 +464,22 @@
   color:var(--sky-ink);
   box-shadow:none;
 }
+@keyframes weather-tab-pikon{
+  0%{transform:translateY(-2px) scale(1)}
+  34%{transform:translateY(-2px) scale(1.16)}
+  62%{transform:translateY(-2px) scale(.95)}
+  100%{transform:translateY(-2px) scale(1)}
+}
+.sora-app:has(>.timeline-area)>.weather-tabs button.pulse{
+  animation:weather-tab-pikon .42s cubic-bezier(.2,.9,.3,1.25);
+  z-index:2;
+}
+.sora-app:has(>.timeline-area)>.weather-tabs button.pulse .search-weather-mark{
+  filter:drop-shadow(0 0 8px rgba(255,255,255,.85));
+}
+@media(prefers-reduced-motion:reduce){
+  .sora-app:has(>.timeline-area)>.weather-tabs button.pulse{animation:none}
+}
 .sora-app:has(>.timeline-area)>.weather-tabs button>span{font-size:7px;font-weight:700;letter-spacing:.08em}
 .sora-app:has(>.timeline-area)>.weather-tabs .search-weather-mark{width:37px;height:31px;object-fit:contain;filter:none}
 .sora-app:has(>.timeline-area)>.weather-tabs .search-weather-sunny{width:34px;height:34px}
