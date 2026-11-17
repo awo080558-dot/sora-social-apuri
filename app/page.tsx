@@ -159,17 +159,6 @@ function countEmotionTerms(text:string,terms:string[]){
   },0);
 }
 
-function readStoredTimelinePosts(accountId:string|null){
-  const key=accountId?`sora-timeline-posts:${accountId}`:"sora-timeline-posts";
-  try{
-    const saved=window.localStorage.getItem(key);
-    const restored=saved?JSON.parse(saved) as Post[]:[];
-    return restored.map(post=>({...post,weather:classifyPostWeather(post.body)}));
-  }catch{
-    return [];
-  }
-}
-
 function classifyPostWeather(body:string):Weather{
   const text=body.replace(/\s+/g," ").trim();
   const severeTerms=[
@@ -657,7 +646,9 @@ export default function HomePage(){
     };
   },[Boolean(replyTarget)]);
   useEffect(()=>{
-    setOpeningPosts([...readStoredTimelinePosts(currentAccountId),...createOpeningPosts()]);
+    window.localStorage.removeItem("sora-timeline-posts");
+    if(currentAccountId)window.localStorage.removeItem(`sora-timeline-posts:${currentAccountId}`);
+    setOpeningPosts(createOpeningPosts());
   },[currentAccountId]);
   useEffect(()=>{const timer=window.setTimeout(()=>setShowSplash(false),1800);return()=>window.clearTimeout(timer)},[]);
   useEffect(()=>{
@@ -974,7 +965,7 @@ export default function HomePage(){
       setRefreshing(true);
       setRefreshPull(48);
       refreshTimers.current.push(window.setTimeout(()=>{
-        setOpeningPosts([...readStoredTimelinePosts(currentAccountId),...createOpeningPosts()]);
+        setOpeningPosts(createOpeningPosts());
       },240));
       refreshTimers.current.push(window.setTimeout(()=>{
         setRefreshPull(0);
@@ -1022,12 +1013,7 @@ export default function HomePage(){
     if(!body)return;
     const newPost:Post={id:Date.now(),weather:classifyPostWeather(body),name:profile.name,handle:profile.handle,avatar:"",time:"たった今",body,replies:"0",reposts:"0",likes:"0",views:"1"};
     setWeather(newPost.weather);
-    setOpeningPosts(current=>{
-      const next=[newPost,...current];
-      const key=currentAccountId?`sora-timeline-posts:${currentAccountId}`:"sora-timeline-posts";
-      window.localStorage.setItem(key,JSON.stringify(next.filter(post=>post.handle===profile.handle)));
-      return next;
-    });
+    setOpeningPosts(current=>[newPost,...current]);
     setProfilePosts(current=>{
       const next=[newPost,...current];
       window.localStorage.setItem(currentAccountId?`sora-profile-posts:${currentAccountId}`:"sora-profile-posts",JSON.stringify(next));
@@ -1121,11 +1107,11 @@ export default function HomePage(){
     {view==="timeline"&&<div className={`timeline-refresh-indicator ${refreshPull>0||refreshing?"visible":""} ${refreshing?"refreshing":""}`} style={{transform:`translate(-50%, ${Math.min(refreshPull,48)}px)`}} role="status" aria-live="polite"><i/><span>{refreshing?"更新中":"引っ張って更新"}</span></div>}
     {view==="timeline"&&<div ref={timelineScroll} className={`timeline-area weather-bg ${weather} ${dragOffset!==0?"is-pulling":""} ${refreshDragging?"refresh-pulling":refreshPull>0?"refresh-settling":""}`} style={dragOffset!==0?{transform:`translateX(${dragOffset}px)`}:refreshPull>0?{transform:`translateY(${refreshPull}px)`}:undefined} onWheel={wheelWeather}>
       <div className="sky-feed-heading"><span>この空の声</span><i/><small>新しい順</small></div>
-      {feed.map(post=><article className="sora-post unified-post-card" key={post.id} onClick={event=>openReplyFromCard(event,post)}>
-        <div className="post-head"><button className={`photo-avatar account-link generated-avatar avatar-${((post.id-1)%6)+1}`} onClick={()=>openAccount({...post,avatarClass:((post.id-1)%6)+1})} aria-label={`${post.name}のプロフィール`}/><div className="identity"><strong>{post.name}</strong><span>{post.handle}</span></div><time>{post.time}</time></div>
+      {feed.map(post=>{const isOwnPost=post.handle===profile.handle;return <article className="sora-post unified-post-card" key={post.id} onClick={event=>openReplyFromCard(event,post)}>
+        <div className="post-head"><button className={`photo-avatar account-link ${isOwnPost?"":"generated-avatar avatar-"+((post.id-1)%6+1)}`} style={isOwnPost?{backgroundImage:`url("${profile.avatarUrl}")`}:undefined} onClick={()=>isOwnPost?setView("profile"):openAccount({...post,avatarClass:((post.id-1)%6)+1})} aria-label={`${post.name}のプロフィール`}/><div className="identity"><strong>{post.name}</strong><span>{post.handle}</span></div><time>{post.time}</time></div>
         <p>{post.body}</p>
         {postActions(post)}
-      </article>)}
+      </article>})}
     </div>}
 
     {view==="notifications"&&<div className="notification-page">
