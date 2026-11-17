@@ -145,6 +145,53 @@ const weatherInfo = {
 const weatherOrder:Weather[] = ["sunny","cloudy","rainy","storm"];
 const categories:Category[] = ["エンタメ","スポーツ","テクノロジー","ビジネス","育児","キャリア・教育","美容"];
 
+function countEmotionTerms(text:string,terms:string[]){
+  return terms.reduce((total,term)=>{
+    let count=0;
+    let start=0;
+    while(true){
+      const index=text.indexOf(term,start);
+      if(index<0)break;
+      count+=1;
+      start=index+term.length;
+    }
+    return total+count;
+  },0);
+}
+
+function readStoredTimelinePosts(accountId:string|null){
+  const key=accountId?`sora-timeline-posts:${accountId}`:"sora-timeline-posts";
+  try{
+    const saved=window.localStorage.getItem(key);
+    return saved?JSON.parse(saved) as Post[]:[];
+  }catch{
+    return [];
+  }
+}
+
+function classifyPostWeather(body:string):Weather{
+  const text=body.replace(/\s+/g," ").trim();
+  const severeTerms=[
+    "人として終わっている","性格が悪い","消えてほしい","もっと苦しめばいい","死ね","殺す","殺害予告",
+    "何も手につかない","眠れない","自分には価値がない","明日が来るのが苦しい","生きている意味がない",
+    "生きる意味が分からない","会社に行けない","学校に行けない"
+  ];
+  if(countEmotionTerms(text,severeTerms)>0)return "storm";
+
+  const maliciousJoyTerms=["ざまあ","いい気味","他人の失敗","不幸を喜","失敗して嬉","失敗してよかった"];
+  if(countEmotionTerms(text,maliciousJoyTerms)>0)return "cloudy";
+
+  const positiveTerms=["嬉しい","うれしい","楽しい","たのしい","最高","ありがとう","安心","満足","達成","成功","期待","好き","幸せ","助かった","感謝","楽しみ","誇らしい","おいしい","面白い","笑った","救われた","よかった"];
+  const negativeTerms=["悲しい","かなしい","不安","落ち込","残念","疲れた","つらい","辛い","苦しい","嫌だ","いやだ","腹が立つ","苛立","不満","怒って","怒り","悔しい","後悔","孤独","寂しい","さみしい","怖い","恐ろしい","納得できない","失望","しんどい"];
+  const negatedPositiveTerms=["嬉しくない","うれしくない","楽しくない","最高ではない","よかったとは言えない"];
+  const positive=countEmotionTerms(text,positiveTerms)-countEmotionTerms(text,negatedPositiveTerms)*2;
+  const negative=countEmotionTerms(text,negativeTerms)+countEmotionTerms(text,negatedPositiveTerms);
+  if(positive===0&&negative===0)return "cloudy";
+  if(positive>negative)return "sunny";
+  if(negative>positive)return "rainy";
+  return "cloudy";
+}
+
 function SearchWeatherMark({weather}:{weather:Weather}){
   if(weather==="rainy")return <span className="search-weather-mark search-weather-rain"><img className="search-rain-cloud" src="/weather-rain-cloud.png" alt=""/><img className="search-rain-drop drop-one" src="/weather-rain-drop-one.png" alt=""/><img className="search-rain-drop drop-two" src="/weather-rain-drop-two-repaired.png" alt=""/><img className="search-rain-drop drop-three" src="/weather-rain-drop-three.png" alt=""/></span>;
   const src=weather==="sunny"?"/weather-sun.png":weather==="cloudy"?"/weather-cloud.png":"/weather-storm.png";
@@ -605,7 +652,9 @@ export default function HomePage(){
       window.scrollTo({top:pageY,left:0,behavior:"auto"});
     };
   },[Boolean(replyTarget)]);
-  useEffect(()=>{setOpeningPosts(createOpeningPosts())},[]);
+  useEffect(()=>{
+    setOpeningPosts([...readStoredTimelinePosts(currentAccountId),...createOpeningPosts()]);
+  },[currentAccountId]);
   useEffect(()=>{const timer=window.setTimeout(()=>setShowSplash(false),1800);return()=>window.clearTimeout(timer)},[]);
   useEffect(()=>{
     const accounts=readAccounts();
@@ -921,7 +970,7 @@ export default function HomePage(){
       setRefreshing(true);
       setRefreshPull(48);
       refreshTimers.current.push(window.setTimeout(()=>{
-        setOpeningPosts(createOpeningPosts());
+        setOpeningPosts([...readStoredTimelinePosts(currentAccountId),...createOpeningPosts()]);
       },240));
       refreshTimers.current.push(window.setTimeout(()=>{
         setRefreshPull(0);
@@ -942,7 +991,7 @@ export default function HomePage(){
       refreshingRef.current=false;
       clearRefreshTimers();
     };
-  },[view]);
+  },[view,currentAccountId]);
   const openSearchHome=()=>{
     setKeyboardOpen(false);
     setQuery("");
@@ -967,7 +1016,14 @@ export default function HomePage(){
     e.preventDefault();
     const body=draft.trim();
     if(!body)return;
-    const newPost:Post={id:Date.now(),weather,name:profile.name,handle:profile.handle,avatar:"",time:"たった今",body,replies:"0",reposts:"0",likes:"0",views:"1"};
+    const newPost:Post={id:Date.now(),weather:classifyPostWeather(body),name:profile.name,handle:profile.handle,avatar:"",time:"たった今",body,replies:"0",reposts:"0",likes:"0",views:"1"};
+    setWeather(newPost.weather);
+    setOpeningPosts(current=>{
+      const next=[newPost,...current];
+      const key=currentAccountId?`sora-timeline-posts:${currentAccountId}`:"sora-timeline-posts";
+      window.localStorage.setItem(key,JSON.stringify(next.filter(post=>post.handle===profile.handle)));
+      return next;
+    });
     setProfilePosts(current=>{
       const next=[newPost,...current];
       window.localStorage.setItem(currentAccountId?`sora-profile-posts:${currentAccountId}`:"sora-profile-posts",JSON.stringify(next));
