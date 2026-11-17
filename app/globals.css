@@ -210,6 +210,8 @@
   box-shadow:none;
 }
 
+.weather-feedback{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:8px;color:#6c8095;font-size:8px}.weather-feedback>div{display:flex;gap:3px}.weather-feedback button{border:1px solid #cbd7e3;border-radius:999px;background:#fff;color:#6c8095;padding:3px 6px;font-size:8px;cursor:pointer}.weather-feedback button.selected{background:#477cf0;border-color:#477cf0;color:#fff}.weather-feedback button:hover{border-color:#477cf0}
+
 /* Account feeds intentionally reuse the exact timeline card treatment. */
 .profile-page .timeline-area.weather-bg.account-weather-feed{
   display:block;

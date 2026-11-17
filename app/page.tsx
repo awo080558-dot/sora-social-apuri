@@ -479,6 +479,7 @@ export default function HomePage(){
   const [view,setView]=useState<View>("timeline");
   const [openingPosts,setOpeningPosts]=useState<Post[]>(posts.map(naturalPostIdentity));
   const [liked,setLiked]=useState<number[]>([]);
+  const [weatherFeedback,setWeatherFeedback]=useState<Record<number,Weather>>({});
   const [reposted,setReposted]=useState<number[]>([]);
   const [repostMenuTarget,setRepostMenuTarget]=useState<Post|null>(null);
   const [quoteTarget,setQuoteTarget]=useState<Post|null>(null);
@@ -531,6 +532,11 @@ export default function HomePage(){
   const [accountCreateError,setAccountCreateError]=useState("");
   const [accountCreating,setAccountCreating]=useState(false);
   const notificationsRead=false;
+  useEffect(()=>{
+    const saved=window.localStorage.getItem("sora-weather-feedback-v1");
+    if(!saved)return;
+    try{setWeatherFeedback(JSON.parse(saved) as Record<number,Weather>)}catch{window.localStorage.removeItem("sora-weather-feedback-v1")}
+  },[]);
   const [dragOffset,setDragOffset]=useState(0);
   const [dragWidth,setDragWidth]=useState(390);
   const [dragPreviewWeather,setDragPreviewWeather]=useState<Weather|null>(null);
@@ -664,13 +670,25 @@ export default function HomePage(){
     setQuoteTarget(null);
     notify("引用して投稿しました");
   };
-  const postActions=(post:Post)=><div className="metric-row">
+  const submitWeatherFeedback=(post:Post,correctWeather:Weather)=>{
+    const next={...weatherFeedback,[post.id]:correctWeather};
+    setWeatherFeedback(next);
+    window.localStorage.setItem("sora-weather-feedback-v1",JSON.stringify(next));
+    notify(`${weatherInfo[correctWeather].label}として学習データに保存しました`);
+  };
+  const postActions=(post:Post)=><>
+  <div className="metric-row">
     <button className={(savedReplies[post.id]?.length||0)>0?"replied":""} aria-label="返信とリプライを表示" onClick={()=>openReplyThread(post)}><MessageCircle fill={(savedReplies[post.id]?.length||0)>0?"currentColor":"none"}/><span>{shownReplies(post)}</span></button>
     <button className={reposted.includes(post.id)?"reposted":""} aria-label="リポストメニュー" aria-pressed={reposted.includes(post.id)} onClick={()=>setRepostMenuTarget(post)}><Repeat2/><span>{shownReposts(post)}</span></button>
     <button className={`like-button ${liked.includes(post.id)?"liked":""}`} aria-pressed={liked.includes(post.id)} aria-label={liked.includes(post.id)?"いいねを取り消す":"いいね"} onClick={()=>setLiked(items=>items.includes(post.id)?items.filter(id=>id!==post.id):[...items,post.id])}><Heart fill={liked.includes(post.id)?"currentColor":"none"}/><span>{shownLikes(post)}</span></button>
     <button aria-label="表示回数"><ChartNoAxesColumnIncreasing/><span>{compactCount(post.views)}</span></button>
     <button className="share" aria-label="共有" onClick={()=>notify("共有メニュー")}><Upload/></button>
-  </div>;
+  </div>
+  <div className="weather-feedback" aria-label="天気判定へのフィードバック">
+    <span>この判定は合っていますか？</span>
+    <div>{weatherOrder.map(key=><button key={key} className={weatherFeedback[post.id]===key?"selected":""} aria-pressed={weatherFeedback[post.id]===key} onClick={()=>submitWeatherFeedback(post,key)}>{weatherInfo[key].label}</button>)}</div>
+  </div>
+  </>;
   const selectCenteredForecast=()=>{
     const strip=forecastStrip.current;
     if(!strip)return;
