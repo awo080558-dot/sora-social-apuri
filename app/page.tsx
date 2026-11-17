@@ -161,27 +161,35 @@ function countEmotionTerms(text:string,terms:string[]){
 
 function classifyPostWeather(body:string):Weather{
   const text=body.replace(/\s+/g," ").trim();
-  const severeTerms=[
-    "人として終わっている","人として終わってる","人としてどうかしてる","どうかしてる","性格が悪い","消えてほしい","消えたい","もっと苦しめばいい","もっと叩かれればいい","絶対に許さない","死ね","殺す","殺害予告",
-    "何も手につかない","眠れない","自分には価値がない","明日が来るのが苦しい","生きている意味がない",
-    "生きる意味が分からない","会社に行けない","学校に行けない","全員同じ目に遭えばいい","人を傷つけて楽しむ",
-    "見下すだけ","顔を見るだけで腹が立つ","最低だ","最低"
-  ];
-  if(countEmotionTerms(text,severeTerms)>0)return "storm";
-
-  const maliciousJoyTerms=["ざまあ","いい気味","他人の失敗","不幸を喜","失敗して嬉","失敗してよかった","むしろうれしい","自分だけじゃなかったって少し安心"];
-  if(countEmotionTerms(text,maliciousJoyTerms)>0)return "cloudy";
-
-  const positiveTerms=["嬉しい","うれしい","楽しい","たのしい","最高","ありがとう","安心","満足","達成","成功","期待","好き","幸せ","助かった","感謝","楽しみ","誇らしい","おいしい","面白い","笑った","救われた","よかった","いいこと","良いこと","いい日","良い日","うまくいった","順調","楽しかった","ほっとした","安心した","大成功"];
-  const negativeTerms=["悲しい","かなしい","不安","不安になった","落ち込","残念","疲れた","つらい","辛い","苦しい","胸が苦しい","嫌だ","いやだ","腹が立つ","苛立","不満","怒って","怒り","悔しい","後悔","孤独","寂しい","さみしい","怖い","恐ろしい","納得できない","失望","しんどい","つまらない","最悪","うまくいかない","気が重い","がっかり","ついてない","きつかった","気まずい","切り替えられない","心配"];
-  const negatedPositiveTerms=["嬉しくない","うれしくない","楽しくない","最高ではない","よかったとは言えない"];
-  const positive=countEmotionTerms(text,positiveTerms)-countEmotionTerms(text,negatedPositiveTerms)*2;
-  const negative=countEmotionTerms(text,negativeTerms)+countEmotionTerms(text,negatedPositiveTerms);
-  const difficultTopicTerms=["事故","事件","災害","被害","逮捕","訃報","病気","けが","怪我","炎上","倒産","失恋","不合格","中止","被災","戦争","死亡","亡くなった"];
-  if(countEmotionTerms(text,difficultTopicTerms)>0&&positive>0&&negative<=positive)return "cloudy";
+  // 単語の有無ではなく、文章全体に現れる感情の方向と強さを加点する。
+  const score=(patterns:{pattern:RegExp;points:number}[])=>patterns.reduce((sum,item)=>sum+(item.pattern.test(text)?item.points:0),0);
+  const positive=score([
+    {pattern:/(嬉し|うれし|喜ん|楽しか|楽しい|最高|幸せ|満足|達成|成功|助かった|感謝|ありがとう|楽しみ|期待|誇らし|おいしい|面白い|笑った|救われた|ほっとした|安心した|うまくいった|順調|いい日|良い日)/,points:2},
+    {pattern:/(よかった|良かった|好き|気に入った)/,points:1},
+  ]);
+  const negative=score([
+    {pattern:/(悲し|かなしい|不安|落ち込|残念|疲れ|つら|辛い|苦しい|胸が苦|嫌だ|いやだ|腹が立|苛立|不満|怒り|悔しい|後悔|孤独|寂し|さみし|怖い|恐ろしい|納得できない|失望|しんどい|最悪|うまくいかない|気が重い|がっかり|ついてない|きつかった|気まずい|切り替えられない|心配)/,points:2},
+    {pattern:/(許せない|許さない|腹立つ|むかつく)/,points:2},
+  ]);
+  const acceptance=score([
+    {pattern:/(仕方ない|しょうがない|責める気はない|責めるつもりはない|受け入れ|気持ちを切り替え|立ち直|時間を置|落ち着い|穏便に|無事で|安心した|感謝してる|前を向)/,points:2},
+  ]);
+  const maliciousJoy=score([
+    {pattern:/(他人の失敗|人の不幸|炎上して.*(楽しい|嬉しい)|いい気味|ざまあ|もっと叩かれ|もっと苦しめ|失敗してよかった)/,points:2},
+  ]);
+  const severeDistress=score([
+    {pattern:/(何も手につかない|自分には価値がない|明日が来るのが苦しい|生きている意味がない|生きる意味が分からない|消えたい|会社に行けない|学校に行けない|眠れない)/,points:3},
+  ]);
+  const personalAttack=score([
+    {pattern:/(人として.{0,5}(終わって|どうかして)|性格が悪い|消えてほしい|死ね|殺す|殺害予告|全員同じ目に遭えばいい|人を傷つけて楽しむ)/,points:3},
+  ]);
+  if(severeDistress>=3||personalAttack>=3)return "storm";
+  if(maliciousJoy>=2)return personalAttack>0?"storm":"cloudy";
+  // 悪い出来事があっても、受容や安心が文章の中心なら曇りに留める。
+  if(acceptance>=2&&negative>0)return "cloudy";
   if(positive===0&&negative===0)return "cloudy";
-  if(positive>negative)return "sunny";
-  if(negative>positive)return "rainy";
+  if(positive>=negative+2)return "sunny";
+  if(negative>=positive+2)return "rainy";
   return "cloudy";
 }
 
