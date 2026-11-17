@@ -163,7 +163,8 @@ function readStoredTimelinePosts(accountId:string|null){
   const key=accountId?`sora-timeline-posts:${accountId}`:"sora-timeline-posts";
   try{
     const saved=window.localStorage.getItem(key);
-    return saved?JSON.parse(saved) as Post[]:[];
+    const restored=saved?JSON.parse(saved) as Post[]:[];
+    return restored.map(post=>({...post,weather:classifyPostWeather(post.body)}));
   }catch{
     return [];
   }
@@ -181,11 +182,13 @@ function classifyPostWeather(body:string):Weather{
   const maliciousJoyTerms=["ざまあ","いい気味","他人の失敗","不幸を喜","失敗して嬉","失敗してよかった"];
   if(countEmotionTerms(text,maliciousJoyTerms)>0)return "cloudy";
 
-  const positiveTerms=["嬉しい","うれしい","楽しい","たのしい","最高","ありがとう","安心","満足","達成","成功","期待","好き","幸せ","助かった","感謝","楽しみ","誇らしい","おいしい","面白い","笑った","救われた","よかった"];
-  const negativeTerms=["悲しい","かなしい","不安","落ち込","残念","疲れた","つらい","辛い","苦しい","嫌だ","いやだ","腹が立つ","苛立","不満","怒って","怒り","悔しい","後悔","孤独","寂しい","さみしい","怖い","恐ろしい","納得できない","失望","しんどい"];
+  const positiveTerms=["嬉しい","うれしい","楽しい","たのしい","最高","ありがとう","安心","満足","達成","成功","期待","好き","幸せ","助かった","感謝","楽しみ","誇らしい","おいしい","面白い","笑った","救われた","よかった","いいこと","良いこと","いい日","良い日","うまくいった","順調","楽しかった","ほっとした","安心した","大成功"];
+  const negativeTerms=["悲しい","かなしい","不安","落ち込","残念","疲れた","つらい","辛い","苦しい","嫌だ","いやだ","腹が立つ","苛立","不満","怒って","怒り","悔しい","後悔","孤独","寂しい","さみしい","怖い","恐ろしい","納得できない","失望","しんどい","つまらない","最悪","うまくいかない","気が重い","がっかり"];
   const negatedPositiveTerms=["嬉しくない","うれしくない","楽しくない","最高ではない","よかったとは言えない"];
   const positive=countEmotionTerms(text,positiveTerms)-countEmotionTerms(text,negatedPositiveTerms)*2;
   const negative=countEmotionTerms(text,negativeTerms)+countEmotionTerms(text,negatedPositiveTerms);
+  const difficultTopicTerms=["事故","事件","災害","被害","逮捕","訃報","病気","けが","怪我","炎上","倒産","失恋","不合格","中止","被災","戦争","死亡","亡くなった"];
+  if(countEmotionTerms(text,difficultTopicTerms)>0&&positive>0&&negative<=positive)return "cloudy";
   if(positive===0&&negative===0)return "cloudy";
   if(positive>negative)return "sunny";
   if(negative>positive)return "rainy";
