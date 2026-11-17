@@ -177,6 +177,9 @@ function classifyPostWeather(body:string):Weather{
   const maliciousJoy=score([
     {pattern:/(他人の失敗|人の不幸|炎上して.*(楽しい|嬉しい)|いい気味|ざまあ|もっと叩かれ|もっと苦しめ|失敗してよかった)/,points:2},
   ]);
+  const harmWish=score([
+    {pattern:/(もっと叩かれればいい|もっと苦しめばいい|消えてほしい|死ねばいい|全員同じ目に遭えばいい|不幸になればいい)/,points:3},
+  ]);
   const severeDistress=score([
     {pattern:/(何も手につかない|自分には価値がない|明日が来るのが苦しい|生きている意味がない|生きる意味が分からない|消えたい|会社に行けない|学校に行けない|眠れない)/,points:3},
   ]);
@@ -184,7 +187,7 @@ function classifyPostWeather(body:string):Weather{
     {pattern:/(人として.{0,5}(終わって|どうかして)|性格が悪い|消えてほしい|死ね|殺す|殺害予告|全員同じ目に遭えばいい|人を傷つけて楽しむ)/,points:3},
   ]);
   if(severeDistress>=3||personalAttack>=3)return "storm";
-  if(maliciousJoy>=2)return personalAttack>0?"storm":"cloudy";
+  if(maliciousJoy>=2)return harmWish>0||personalAttack>0?"storm":"cloudy";
   // 悪い出来事があっても、受容や安心が文章の中心なら曇りに留める。
   if(acceptance>=2&&negative>0)return "cloudy";
   if(positive===0&&negative===0)return "cloudy";
