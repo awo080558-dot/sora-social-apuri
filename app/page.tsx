@@ -248,6 +248,13 @@ const naturalPostAliases=[
   ["たまに書く","@tama_ni_kaku"],["夜のメモ","@yoru_no_memo"],["あさごはん","@asa_gohan_log"],["山とコーヒー","@yama_coffee"],
   ["ふつうの日","@futsuu_no_hi"],["うたた寝","@utatan_e"],["本棚のすみ","@hondana_sumi"],["青い傘","@aoi_kasa"],
   ["こぐま","@koguma_walk"],["つぶやき帳","@tsubuyaki_cho"],["まるい月","@marui_tsuki"],["休日の人","@kyujitsu_no_hito"],
+  ["駅前の猫","@ekimae_neko"],["昼休み","@hiruyasumi_log"],["水色ノート","@mizuiro_note"],["小さな旅","@chiisana_trip"],
+  ["あめ玉","@amedama_days"],["風の便り","@kaze_no_tayori"],["本と紅茶","@book_tea_time"],["帰宅部","@kitaku_bu"],
+  ["木曜の人","@mokuyou_person"],["朝の散歩","@asa_sanpo"],["窓辺から","@madobe_kara"],["カメラ日和","@camera_biyori"],
+  ["ソーダ水","@soda_miz"],["夜ふかし部","@yofukashi_club"],["白いマグ","@white_mug"],["ひだまり","@hidamari_log"],
+  ["遠回り","@toomawari_days"],["しおり紐","@shiori_himo"],["雲の下","@kumo_no_shita"],["月曜日","@getsuyou_note"],
+  ["おやつ係","@oyatsu_gakari"],["青いペン","@blue_pen_log"],["午後の窓","@gogo_window"],["すこし休む","@sukoshi_yasumu"],
+  ["街角メモ","@machikado_note"],["旅の途中","@tabi_no_tochu"],["小麦粉","@komugiko_days"],["雨上がり","@ameagari_log"],
 ];
 const fixedPostAliases:Record<string,[string,string]>={
   "@source_first":["しろくま","@shirokuma_log"],
@@ -272,7 +279,13 @@ function shuffled<T>(items:T[]):T[]{
 
 function createOpeningPosts():Post[]{
   const pool=[...posts,...rotatingPosts];
-  return weatherOrder.flatMap(key=>shuffled(pool.filter(post=>post.weather===key)).slice(0,6)).map(naturalPostIdentity);
+  const aliases=shuffled(naturalPostAliases);
+  let aliasIndex=0;
+  return weatherOrder.flatMap(key=>shuffled(pool.filter(post=>post.weather===key)).slice(0,8)).map(post=>{
+    const [name,handle]=aliases[aliasIndex%aliases.length];
+    aliasIndex+=1;
+    return {...post,name,handle};
+  });
 }
 
 const followers = [
