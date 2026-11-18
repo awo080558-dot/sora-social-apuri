@@ -164,7 +164,7 @@ function classifyPostWeather(body:string):Weather{
   // 単語の有無ではなく、文章全体に現れる感情の方向と強さを加点する。
   const score=(patterns:{pattern:RegExp;points:number}[])=>patterns.reduce((sum,item)=>sum+(item.pattern.test(text)?item.points:0),0);
   const positiveBase=score([
-    {pattern:/(嬉し|うれし|喜ん|楽しか|楽しい|最高|幸せ|満足|達成|成功|助かった|感謝|ありがとう|楽しみ|期待|誇らし|おいしい|面白い|笑った|救われた|ほっとした|安心した|うまくいった|順調|いい日|良い日)/,points:2},
+    {pattern:/(嬉し|うれし|喜ん|楽しか|楽しい|最高|幸せ|満足|達成|成功|助かった|感謝|ありがとう|楽しみ|期待|誇らし|おいしい|面白い|笑った|救われた|ほっとした|安心した|うまくいった|順調|いい日|良い日|懐かし)/,points:2},
     {pattern:/(よかった|良かった|好き|気に入った)/,points:1},
   ]);
   const negativeBase=score([
