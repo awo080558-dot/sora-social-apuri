@@ -163,14 +163,17 @@ function classifyPostWeather(body:string):Weather{
   const text=body.replace(/\s+/g," ").trim();
   // 単語の有無ではなく、文章全体に現れる感情の方向と強さを加点する。
   const score=(patterns:{pattern:RegExp;points:number}[])=>patterns.reduce((sum,item)=>sum+(item.pattern.test(text)?item.points:0),0);
-  const positive=score([
+  const positiveBase=score([
     {pattern:/(嬉し|うれし|喜ん|楽しか|楽しい|最高|幸せ|満足|達成|成功|助かった|感謝|ありがとう|楽しみ|期待|誇らし|おいしい|面白い|笑った|救われた|ほっとした|安心した|うまくいった|順調|いい日|良い日)/,points:2},
     {pattern:/(よかった|良かった|好き|気に入った)/,points:1},
   ]);
-  const negative=score([
+  const negativeBase=score([
     {pattern:/(悲し|かなしい|不安|落ち込|残念|疲れ|つら|辛い|苦しい|胸が苦|嫌だ|いやだ|腹が立|苛立|不満|怒り|悔しい|後悔|孤独|寂し|さみし|怖い|恐ろしい|納得できない|失望|しんどい|最悪|うまくいかない|気が重い|がっかり|ついてない|きつかった|気まずい|切り替えられない|心配)/,points:2},
-    {pattern:/(許せない|許さない|腹立つ|むかつく)/,points:2},
+    {pattern:/(許せない|許さない|腹立つ|むかつく|足手まとい|納得できない)/,points:2},
   ]);
+  const negatedPositive=score([{pattern:/(嬉しくない|うれしくない|楽しくない|最高ではない|よかったとは言えない|満足できない)/,points:2}]);
+  const positive=Math.max(0,positiveBase-negatedPositive*2);
+  const negative=negativeBase+negatedPositive;
   const acceptance=score([
     {pattern:/(仕方ない|しょうがない|責める気はない|責めるつもりはない|受け入れ|気持ちを切り替え|立ち直|時間を置|落ち着い|穏便に|無事で|安心した|感謝してる|前を向)/,points:2},
   ]);
@@ -184,7 +187,7 @@ function classifyPostWeather(body:string):Weather{
     {pattern:/(何も手につかない|自分には価値がない|明日が来るのが苦しい|生きている意味がない|生きる意味が分からない|消えたい|会社に行けない|学校に行けない|眠れない)/,points:3},
   ]);
   const personalAttack=score([
-    {pattern:/(人として.{0,5}(終わって|どうかして)|性格が悪い|消えてほしい|死ね|殺す|殺害予告|全員同じ目に遭えばいい|人を傷つけて楽しむ)/,points:3},
+    {pattern:/(人として.{0,5}(終わって|どうかして)|性格が悪い|頭がおかしい|まともな人なら|消えてほしい|死ね|殺す|殺害予告|全員同じ目に遭えばいい|人を傷つけて楽しむ)/,points:3},
   ]);
   if(severeDistress>=3||personalAttack>=3)return "storm";
   if(maliciousJoy>=2)return harmWish>0||personalAttack>0?"storm":"cloudy";
