@@ -298,7 +298,7 @@ function createOpeningPosts():Post[]{
   return weatherOrder.flatMap(key=>shuffled(pool.filter(post=>post.weather===key)).slice(0,8)).map(post=>{
     const [name,handle]=aliases[aliasIndex%aliases.length];
     aliasIndex+=1;
-    return {...post,name,handle};
+    return {...post,weather:classifyPostWeather(post.body),name,handle};
   });
 }
 
