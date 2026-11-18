@@ -1116,11 +1116,17 @@ export default function HomePage(){
   const recommendedHandles=followAddAccounts.map(([,handle])=>handle);
   const allRecommendationsFollowed=recommendedHandles.every(handle=>isFollowing(handle));
   const followingCount=100+followedHandles.length-initialFollowingHandles.length;
-  const submit=(e:FormEvent)=>{
+  const submit=async(e:FormEvent)=>{
     e.preventDefault();
     const body=draft.trim();
     if(!body)return;
-    const newPost:Post={id:Date.now(),weather:classifyPostWeather(body),name:profile.name,handle:profile.handle,avatar:"",time:"たった今",body,replies:"0",reposts:"0",likes:"0",views:"1"};
+    let classifiedWeather=classifyPostWeather(body);
+    try{
+      const response=await fetch("/api/classify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:body})});
+      const result=await response.json() as {available?:boolean;weather?:Weather};
+      if(result.available&&result.weather)classifiedWeather=result.weather;
+    }catch{}
+    const newPost:Post={id:Date.now(),weather:classifiedWeather,name:profile.name,handle:profile.handle,avatar:"",time:"たった今",body,replies:"0",reposts:"0",likes:"0",views:"1"};
     setWeather(newPost.weather);
     setOpeningPosts(current=>[newPost,...current]);
     setProfilePosts(current=>{
