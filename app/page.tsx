@@ -3,7 +3,7 @@
 import {
   Bell, ChartNoAxesColumnIncreasing, Cloud, CloudRain, Heart, Home,
   Mail, MessageCircle, Pencil, Repeat2, Search, Send, Settings,
-  Sun, Upload, UserPlus, UserRound, X, Zap
+  Sun, Upload, UserPlus, UserRound, X, Zap, MoreHorizontal
 } from "lucide-react";
 import { type FormEvent, type MouseEvent, type PointerEvent, type WheelEvent, useEffect, useMemo, useRef, useState } from "react";
 import { RealMap } from "./RealMap";
@@ -521,6 +521,9 @@ export default function HomePage(){
   const [openingPosts,setOpeningPosts]=useState<Post[]>(posts.map(naturalPostIdentity));
   const [liked,setLiked]=useState<number[]>([]);
   const [weatherFeedback,setWeatherFeedback]=useState<Record<number,Weather>>({});
+  const [weatherReportTarget,setWeatherReportTarget]=useState<Post|null>(null);
+  const [weatherReportChoice,setWeatherReportChoice]=useState<Weather|null>(null);
+  const [weatherReportNote,setWeatherReportNote]=useState("");
   const [reposted,setReposted]=useState<number[]>([]);
   const [repostMenuTarget,setRepostMenuTarget]=useState<Post|null>(null);
   const [quoteTarget,setQuoteTarget]=useState<Post|null>(null);
@@ -717,7 +720,21 @@ export default function HomePage(){
     window.localStorage.setItem("sora-weather-feedback-v1",JSON.stringify(next));
     notify(`${weatherInfo[correctWeather].label}として学習データに保存しました`);
   };
+  const openWeatherReport=(post:Post)=>{
+    setWeatherReportTarget(post);
+    setWeatherReportChoice(weatherFeedback[post.id]||null);
+    setWeatherReportNote("");
+  };
+  const submitWeatherReport=(event:FormEvent)=>{
+    event.preventDefault();
+    if(!weatherReportTarget||!weatherReportChoice)return;
+    submitWeatherFeedback(weatherReportTarget,weatherReportChoice);
+    setWeatherReportTarget(null);
+    setWeatherReportNote("");
+    notify("判定の修正報告を受け付けました");
+  };
   const postActions=(post:Post)=><>
+  <div className="post-more-row"><button className="post-more" aria-label="投稿メニュー" onClick={event=>{event.stopPropagation();openWeatherReport(post)}}><MoreHorizontal/></button></div>
   <div className="metric-row">
     <button className={(savedReplies[post.id]?.length||0)>0?"replied":""} aria-label="返信とリプライを表示" onClick={()=>openReplyThread(post)}><MessageCircle fill={(savedReplies[post.id]?.length||0)>0?"currentColor":"none"}/><span>{shownReplies(post)}</span></button>
     <button className={reposted.includes(post.id)?"reposted":""} aria-label="リポストメニュー" aria-pressed={reposted.includes(post.id)} onClick={()=>setRepostMenuTarget(post)}><Repeat2/><span>{shownReposts(post)}</span></button>
@@ -1368,6 +1385,7 @@ export default function HomePage(){
   {composer&&<div className="modal-shade"><form className="post-modal" onSubmit={submit}><header><button type="button" onClick={()=>setComposer(false)}><X/></button><strong>新しい投稿</strong><button disabled={!draft.trim()}>投稿</button></header><textarea autoFocus value={draft} onChange={e=>setDraft(e.target.value)} placeholder="いま、どうしていますか？" maxLength={240}/><div className="analysis-preview"><span>{info.symbol}</span><p>投稿後、AIが感情を分析して適切な天気に分類します。</p></div></form></div>}
   {repostMenuTarget&&<div className="repost-menu-shade" onClick={()=>setRepostMenuTarget(null)}><div className="repost-menu" role="menu" onClick={event=>event.stopPropagation()}><button role="menuitem" onClick={()=>{toggleRepost(repostMenuTarget);setRepostMenuTarget(null)}}><Repeat2/><span>{reposted.includes(repostMenuTarget.id)?"リポストを取り消す":"リポスト"}</span></button><button role="menuitem" onClick={()=>{setQuoteTarget(repostMenuTarget);setRepostMenuTarget(null)}}><Pencil/><span>引用</span></button><button className="repost-cancel" onClick={()=>setRepostMenuTarget(null)}>キャンセル</button></div></div>}
   {quoteTarget&&<div className="modal-shade"><form className="post-modal quote-modal" onSubmit={submitQuote}><header><button type="button" aria-label="閉じる" onClick={()=>{setQuoteTarget(null);setQuoteDraft("")}}><X/></button><strong>引用</strong><button disabled={!quoteDraft.trim()}>投稿</button></header><textarea autoFocus value={quoteDraft} onChange={event=>setQuoteDraft(event.target.value)} placeholder="コメントを追加" maxLength={240}/><div className="quoted-post-card quote-compose-card"><strong>{quoteTarget.name}</strong><span>{quoteTarget.handle}</span><p>{quoteTarget.body}</p></div></form></div>}
+  {weatherReportTarget&&<div className="modal-shade weather-report-shade"><form className="weather-report-page" onSubmit={submitWeatherReport}><header><button type="button" aria-label="閉じる" onClick={()=>setWeatherReportTarget(null)}>‹</button><div><small>SORA</small><h1>天気判定の修正報告</h1></div></header><div className="weather-report-scroll"><p className="weather-report-lead">この投稿の感情に合う天気を選んでください。</p><div className="weather-report-post"><strong>{weatherReportTarget.name}</strong><span>{weatherReportTarget.handle}</span><p>{weatherReportTarget.body}</p><small>現在の判定：{weatherInfo[weatherReportTarget.weather].label}</small></div><fieldset><legend>正しいと思う判定</legend><div className="weather-report-options">{weatherOrder.map(key=><button type="button" key={key} className={weatherReportChoice===key?"selected":""} aria-pressed={weatherReportChoice===key} onClick={()=>setWeatherReportChoice(key)}><SearchWeatherMark weather={key}/><span>{weatherInfo[key].label}</span></button>)}</div></fieldset><label className="weather-report-note"><span>理由（任意）</span><textarea value={weatherReportNote} onChange={event=>setWeatherReportNote(event.target.value)} placeholder="例：投稿全体では不安より安心の気持ちが強いと思う" maxLength={200}/></label><button className="weather-report-submit" disabled={!weatherReportChoice}>修正を報告する</button><p className="weather-report-footnote">報告内容は判定の改善に利用します。投稿が削除されることはありません。</p></div></form></div>}
   {replyTarget&&<section className={`reply-page ${replyContextWeather?`reply-weather ${replyContextWeather}`:"reply-white"}`}>
     <header className="reply-page-header"><button type="button" aria-label="前の画面へ戻る" onClick={closeReplyThread}>‹</button><h1>投稿</h1></header>
     <div className="reply-page-scroll" ref={replyPageScroll}>
