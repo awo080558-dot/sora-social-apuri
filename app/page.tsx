@@ -734,7 +734,6 @@ export default function HomePage(){
     notify("判定の修正報告を受け付けました");
   };
   const postActions=(post:Post)=><>
-  {post.handle!==profile.handle&&<div className="post-more-row"><button className="post-more" aria-label="投稿メニュー" onClick={event=>{event.stopPropagation();openWeatherReport(post)}}><MoreHorizontal/></button></div>}
   <div className="metric-row">
     <button className={(savedReplies[post.id]?.length||0)>0?"replied":""} aria-label="返信とリプライを表示" onClick={()=>openReplyThread(post)}><MessageCircle fill={(savedReplies[post.id]?.length||0)>0?"currentColor":"none"}/><span>{shownReplies(post)}</span></button>
     <button className={reposted.includes(post.id)?"reposted":""} aria-label="リポストメニュー" aria-pressed={reposted.includes(post.id)} onClick={()=>setRepostMenuTarget(post)}><Repeat2/><span>{shownReposts(post)}</span></button>
@@ -1274,7 +1273,7 @@ export default function HomePage(){
     {view==="timeline"&&<div ref={timelineScroll} className={`timeline-area weather-bg ${weather} ${dragOffset!==0?"is-pulling":""} ${refreshDragging?"refresh-pulling":refreshPull>0?"refresh-settling":""}`} style={dragOffset!==0?{transform:`translateX(${dragOffset}px)`}:refreshPull>0?{transform:`translateY(${refreshPull}px)`}:undefined} onWheel={wheelWeather}>
       <div className="sky-feed-heading"><span>この空の声</span><i/><small>新しい順</small></div>
       {feed.map(post=>{const isOwnPost=post.handle===profile.handle;const hasCustomAvatar=isOwnPost&&profile.avatarUrl!==initialProfile.avatarUrl;return <article className="sora-post unified-post-card" key={post.id} onClick={event=>openReplyFromCard(event,post)}>
-        <div className="post-head"><button className={`photo-avatar account-link ${isOwnPost?`own-post-avatar ${hasCustomAvatar?"custom-own-avatar":""}`:"generated-avatar avatar-"+((post.id-1)%16+1)}`} style={hasCustomAvatar?{backgroundImage:`url("${profile.avatarUrl}")`,backgroundSize:"cover",backgroundPosition:"center"}:undefined} onClick={()=>isOwnPost?setView("profile"):openAccount({...post,avatarClass:((post.id-1)%16)+1})} aria-label={`${post.name}のプロフィール`}/><div className="identity"><strong>{post.name}</strong><span>{post.handle}</span></div><time>{post.time}</time></div>
+        <div className="post-head"><button className={`photo-avatar account-link ${isOwnPost?`own-post-avatar ${hasCustomAvatar?"custom-own-avatar":""}`:"generated-avatar avatar-"+((post.id-1)%16+1)}`} style={hasCustomAvatar?{backgroundImage:`url("${profile.avatarUrl}")`,backgroundSize:"cover",backgroundPosition:"center"}:undefined} onClick={()=>isOwnPost?setView("profile"):openAccount({...post,avatarClass:((post.id-1)%16)+1})} aria-label={`${post.name}のプロフィール`}/><div className="identity"><strong>{post.name}</strong><span>{post.handle}</span></div>{!isOwnPost&&<button className="post-more-header" aria-label="投稿メニュー" onClick={event=>{event.stopPropagation();openWeatherReport(post)}}><MoreHorizontal/></button>}<time>{post.time}</time></div>
         <p>{post.body}</p>
         {postActions(post)}
       </article>})}
