@@ -291,6 +291,8 @@ const rotatingPosts:Post[] = [
   {id:214,weather:"storm",name:"引用を見る人",handle:"@quote_reader",avatar:"💬",time:"7分前",body:"一部分だけ切り取った引用で議論が加速している。元の文章には直後に補足があるので、そこまで読んでから判断したい。",replies:"19",reposts:"9",likes:"118",views:"917"},
   {id:215,weather:"storm",name:"更新を待つ",handle:"@wait_for_update",avatar:"⏳",time:"15分前",body:"未確認の情報が次々流れてきている。今は共有せず、関係者からの正式な説明を待つことにする。",replies:"11",reposts:"6",likes:"83",views:"641"},
   {id:216,weather:"storm",name:"画面を閉じる",handle:"@close_the_feed",avatar:"📵",time:"24分前",body:"強い言葉ばかりが目に入って、冷静に読めなくなってきた。落ち着くまでタイムラインを閉じる。",replies:"9",reposts:"4",likes:"79",views:"598"},
+  {id:217,weather:"storm",name:"怒りのメモ",handle:"@ikari_note",avatar:"🔥",time:"28分前",body:"何度説明しても人のせいにするあの人、本当に性格が悪い。人として終わっているし、もう二度と関わりたくない。",replies:"13",reposts:"7",likes:"91",views:"704"},
+  {id:218,weather:"storm",name:"眠れないほど怒る",handle:"@furious_night",avatar:"🌩️",time:"42分前",body:"あの発言を思い出すだけで腹が立って眠れない。これ以上誰かを傷つける前に、本人にはきちんと責任を取ってほしい。",replies:"10",reposts:"5",likes:"68",views:"522"},
 ];
 
 const naturalPostAliases=[
@@ -333,7 +335,14 @@ function createOpeningPosts():Post[]{
   const pool=[...posts,...rotatingPosts];
   const aliases=shuffled(naturalPostAliases);
   let aliasIndex=0;
-  return weatherOrder.flatMap(key=>shuffled(pool.filter(post=>post.weather===key)).slice(0,8)).map(post=>{
+  return weatherOrder.flatMap(key=>{
+    const selected=shuffled(pool.filter(post=>post.weather===key)).slice(0,8);
+    if(key==="storm"&&!selected.some(post=>classifyPostWeather(post.body)==="storm")){
+      const anchor=pool.find(post=>post.weather==="storm"&&classifyPostWeather(post.body)==="storm");
+      if(anchor)selected[0]=anchor;
+    }
+    return selected;
+  }).map(post=>{
     const [name,handle]=aliases[aliasIndex%aliases.length];
     aliasIndex+=1;
     return {...post,weather:classifyPostWeather(post.body),name,handle};
