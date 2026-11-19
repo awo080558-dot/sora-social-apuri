@@ -734,17 +734,13 @@ export default function HomePage(){
     notify("判定の修正報告を受け付けました");
   };
   const postActions=(post:Post)=><>
-  <div className="post-more-row"><button className="post-more" aria-label="投稿メニュー" onClick={event=>{event.stopPropagation();openWeatherReport(post)}}><MoreHorizontal/></button></div>
+  {post.handle!==profile.handle&&<div className="post-more-row"><button className="post-more" aria-label="投稿メニュー" onClick={event=>{event.stopPropagation();openWeatherReport(post)}}><MoreHorizontal/></button></div>}
   <div className="metric-row">
     <button className={(savedReplies[post.id]?.length||0)>0?"replied":""} aria-label="返信とリプライを表示" onClick={()=>openReplyThread(post)}><MessageCircle fill={(savedReplies[post.id]?.length||0)>0?"currentColor":"none"}/><span>{shownReplies(post)}</span></button>
     <button className={reposted.includes(post.id)?"reposted":""} aria-label="リポストメニュー" aria-pressed={reposted.includes(post.id)} onClick={()=>setRepostMenuTarget(post)}><Repeat2/><span>{shownReposts(post)}</span></button>
     <button className={`like-button ${liked.includes(post.id)?"liked":""}`} aria-pressed={liked.includes(post.id)} aria-label={liked.includes(post.id)?"いいねを取り消す":"いいね"} onClick={()=>setLiked(items=>items.includes(post.id)?items.filter(id=>id!==post.id):[...items,post.id])}><Heart fill={liked.includes(post.id)?"currentColor":"none"}/><span>{shownLikes(post)}</span></button>
     <button aria-label="表示回数"><ChartNoAxesColumnIncreasing/><span>{compactCount(post.views)}</span></button>
     <button className="share" aria-label="共有" onClick={()=>notify("共有メニュー")}><Upload/></button>
-  </div>
-  <div className="weather-feedback" aria-label="天気判定へのフィードバック">
-    <span>この判定は合っていますか？</span>
-    <div>{weatherOrder.map(key=><button key={key} className={weatherFeedback[post.id]===key?"selected":""} aria-pressed={weatherFeedback[post.id]===key} onClick={()=>submitWeatherFeedback(post,key)}>{weatherInfo[key].label}</button>)}</div>
   </div>
   </>;
   const selectCenteredForecast=()=>{
