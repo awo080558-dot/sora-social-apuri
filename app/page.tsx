@@ -335,7 +335,7 @@ function createOpeningPosts():Post[]{
   const pool=[...posts,...rotatingPosts];
   const aliases=shuffled(naturalPostAliases);
   let aliasIndex=0;
-  return weatherOrder.flatMap(key=>{
+  const classified=weatherOrder.flatMap(key=>{
     const selected=shuffled(pool.filter(post=>post.weather===key)).slice(0,8);
     if(key==="storm"&&!selected.some(post=>classifyPostWeather(post.body)==="storm")){
       const anchor=pool.find(post=>post.weather==="storm"&&classifyPostWeather(post.body)==="storm");
@@ -347,6 +347,18 @@ function createOpeningPosts():Post[]{
     aliasIndex+=1;
     return {...post,weather:classifyPostWeather(post.body),name,handle};
   });
+  weatherOrder.forEach(key=>{
+    const used=new Set(classified.map(post=>post.id));
+    const candidates=pool.filter(post=>post.weather===key&&!used.has(post.id));
+    let candidateIndex=0;
+    while(classified.filter(post=>post.weather===key).length<5&&candidateIndex<candidates.length){
+      const source=candidates[candidateIndex++];
+      const [name,handle]=aliases[aliasIndex%aliases.length];
+      aliasIndex+=1;
+      classified.push({...source,weather:key,name,handle});
+    }
+  });
+  return classified;
 }
 
 const followers = [
@@ -527,7 +539,7 @@ const trendStories:Record<Category,string[][]> = {
 export default function HomePage(){
   const [weather,setWeather]=useState<Weather>("sunny");
   const [view,setView]=useState<View>("timeline");
-  const [openingPosts,setOpeningPosts]=useState<Post[]>(posts.map(naturalPostIdentity));
+  const [openingPosts,setOpeningPosts]=useState<Post[]>(createOpeningPosts);
   const [liked,setLiked]=useState<number[]>([]);
   const [weatherFeedback,setWeatherFeedback]=useState<Record<number,Weather>>({});
   const [weatherReportTarget,setWeatherReportTarget]=useState<Post|null>(null);
