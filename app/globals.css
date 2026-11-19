@@ -1921,3 +1921,4 @@ button[aria-label*="戻る"]:after{
   min-height:40px;
   font-size:11px;
 }
+.post-more-header{margin-left:0!important;margin-right:7px!important}
