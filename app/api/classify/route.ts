@@ -20,11 +20,25 @@ const instruction = `【天気判定のルール】
 必ずJSONのみで返してください: {"weather":"sunny|cloudy|rainy|storm","reason":"短い理由"}`;
 
 export async function POST(request:Request){
+  const openAiKey=process.env.OPENAI_API_KEY;
   const apiKey=process.env.GEMINI_API_KEY;
-  if(!apiKey)return NextResponse.json({available:false},{status:200});
+  if(!openAiKey&&!apiKey)return NextResponse.json({available:false},{status:200});
   try{
     const {text}=await request.json() as {text?:string};
     if(!text?.trim())return NextResponse.json({available:false},{status:400});
+    if(openAiKey){
+      const response=await fetch("https://api.openai.com/v1/chat/completions",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":`Bearer ${openAiKey}`},
+        body:JSON.stringify({model:"gpt-4o-mini",messages:[{role:"system",content:instruction},{role:"user",content:`投稿:\n${text}`}],response_format:{type:"json_object"},temperature:0}),
+      });
+      if(!response.ok)return NextResponse.json({available:false},{status:200});
+      const payload=await response.json() as {choices?:{message?:{content?:string}}[]};
+      const raw=payload.choices?.[0]?.message?.content||"";
+      const result=JSON.parse(raw) as {weather?:string;reason?:string};
+      if(!["sunny","cloudy","rainy","storm"].includes(result.weather||""))return NextResponse.json({available:false});
+      return NextResponse.json({available:true,weather:result.weather,reason:result.reason||""});
+    }
     const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent",{
       method:"POST",
       headers:{"Content-Type":"application/json","x-goog-api-key":apiKey},
