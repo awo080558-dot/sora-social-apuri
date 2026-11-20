@@ -1167,7 +1167,7 @@
 .unified-post-card .identity{margin-left:13px!important;gap:5px!important}
 .unified-post-card .identity strong{color:#173653!important;font-size:12px!important;line-height:1.2!important}
 .unified-post-card .identity span,
-.unified-post-card time{color:#55789f!important;font-size:8px!important;line-height:1!important}
+.unified-post-card time{color:#55789f!important;font-size:10px!important;line-height:1!important}
 .unified-post-card>p{
   margin:16px 1px 17px!important;
   white-space:pre-line!important;
@@ -1925,3 +1925,4 @@ button[aria-label*="戻る"]:after{
 .post-head{position:relative}.post-head time{padding-right:34px}.post-more-header{position:absolute;right:0;top:-7px;margin:0!important;transform:none}
 .weather-report-options .search-weather-rain{position:relative;display:block;width:34px;height:36px;overflow:visible}.weather-report-options .search-rain-cloud{position:absolute;left:1px;top:1px;width:32px;height:auto}.weather-report-options .search-rain-drop{position:absolute;display:block;width:7px;height:auto}.weather-report-options .search-rain-drop.drop-one{left:7px;top:23px}.weather-report-options .search-rain-drop.drop-two{left:14px;top:26px}.weather-report-options .search-rain-drop.drop-three{left:22px;top:23px}
 .weather-report-options .search-weather-cloudy{width:32px!important;height:32px!important;animation:none!important}.weather-report-options .search-weather-sunny,.weather-report-options .search-weather-storm{animation:none!important}.weather-report-options .search-weather-rain,.weather-report-options .search-rain-cloud,.weather-report-options .search-rain-drop{animation:none!important}
+.timeline-area.weather-bg>.sora-post .identity span{font-size:10px!important}.timeline-area.weather-bg>.sora-post time{font-size:10px!important}
