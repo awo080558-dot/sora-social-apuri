@@ -754,6 +754,12 @@ export default function HomePage(){
   const chooseWeatherReportRating=(rating:"up"|"down")=>{
     if(!weatherQuickTarget)return;
     const post=weatherQuickTarget;
+    if(rating==="up"){
+      submitWeatherFeedback(post,post.weather);
+      setWeatherQuickTarget(null);
+      setWeatherQuickAnchor(null);
+      return;
+    }
     setWeatherQuickTarget(null);
     setWeatherQuickAnchor(null);
     setWeatherReportTarget(post);
