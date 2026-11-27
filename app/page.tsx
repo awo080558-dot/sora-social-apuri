@@ -538,6 +538,7 @@ const trendStories:Record<Category,string[][]> = {
 
 export default function HomePage(){
   const [weather,setWeather]=useState<Weather>("sunny");
+  const [allWeather,setAllWeather]=useState(true);
   const [view,setView]=useState<View>("timeline");
   const [openingPosts,setOpeningPosts]=useState<Post[]>(createOpeningPosts);
   const [liked,setLiked]=useState<number[]>([]);
@@ -624,7 +625,7 @@ export default function HomePage(){
   const lastWheelSwitch=useRef(0);
   const wheelTravel=useRef(0);
   const wheelResetTimer=useRef<number|null>(null);
-  const feed=useMemo(()=>openingPosts.filter(p=>p.weather===weather),[openingPosts,weather]);
+  const feed=useMemo(()=>allWeather?openingPosts:openingPosts.filter(p=>p.weather===weather),[allWeather,openingPosts,weather]);
   const dragPreviewFeed=useMemo(()=>dragPreviewWeather?openingPosts.filter(p=>p.weather===dragPreviewWeather):[],[openingPosts,dragPreviewWeather]);
   const exactSearchResults=useMemo(()=>openingPosts.filter(p=>`${p.name}${p.handle}${p.body}`.toLowerCase().includes(query.trim().toLowerCase())),[openingPosts,query]);
   const searchResults=useMemo(()=>query.trim()?(exactSearchResults.length?exactSearchResults:openingPosts.slice(0,6)):[],[openingPosts,query,exactSearchResults]);
@@ -959,6 +960,7 @@ export default function HomePage(){
     setDragPreviewWeather(null);
   };
   const setWeatherWithSlide=(next:Weather)=>{
+    setAllWeather(false);
     resetWeatherSwipe();
     if(weather===next)return;
     changeWeather(next);
@@ -1226,6 +1228,7 @@ export default function HomePage(){
       if(result.available&&result.weather)classifiedWeather=result.weather;
     }catch{}
     const newPost:Post={id:Date.now(),weather:classifiedWeather,name:profile.name,handle:profile.handle,avatar:"",time:"たった今",body,replies:"0",reposts:"0",likes:"0",views:"1"};
+    setAllWeather(false);
     setWeather(newPost.weather);
     setOpeningPosts(current=>[newPost,...current]);
     setProfilePosts(current=>{
@@ -1293,15 +1296,15 @@ export default function HomePage(){
     }finally{setAccountCreating(false)}
   };
 
-  return <main className="sora-stage"><section ref={appSurface} aria-hidden={replyTarget?true:undefined} className={`sora-app theme-${weather} ${view==="timeline"?"timeline-swipe-enabled timeline-page-enter":""} ${replyReturning?"reply-returning":""} ${replyTarget?"reply-background-suspended":""}`} onPointerDown={view==="timeline"?startWeatherSwipe:undefined} onPointerMove={view==="timeline"?moveWeatherSwipe:undefined} onPointerUp={view==="timeline"?endWeatherSwipe:undefined} onPointerCancel={e=>{if(view==="timeline"&&e.pointerType==="mouse")resetWeatherSwipe()}} onLostPointerCapture={e=>{if(e.pointerType==="mouse"&&horizontalGesture.current)resetWeatherSwipe()}} onClickCapture={e=>{if(suppressSwipeClick.current){e.preventDefault();e.stopPropagation();suppressSwipeClick.current=false}}}>
+    return <main className="sora-stage"><section ref={appSurface} aria-hidden={replyTarget?true:undefined} className={`sora-app ${allWeather?"theme-neutral":"theme-"+weather} ${view==="timeline"?"timeline-swipe-enabled timeline-page-enter":""} ${replyReturning?"reply-returning":""} ${replyTarget?"reply-background-suspended":""}`} onPointerDown={view==="timeline"&&!allWeather?startWeatherSwipe:undefined} onPointerMove={view==="timeline"?moveWeatherSwipe:undefined} onPointerUp={view==="timeline"?endWeatherSwipe:undefined} onPointerCancel={e=>{if(e.pointerType==="mouse")resetWeatherSwipe()}} onLostPointerCapture={e=>{if(e.pointerType==="mouse"&&horizontalGesture.current)resetWeatherSwipe()}} onClickCapture={e=>{if(suppressSwipeClick.current){e.preventDefault();e.stopPropagation();suppressSwipeClick.current=false}}}>
     {view==="timeline"&&<><header className="sora-header">
       <button className={`header-tool notification-trigger ${notificationsRead?"":"has-unread"}`} aria-label="通知" onClick={()=>setView("notifications")}><Bell/><i/></button>
-      <div className="forecast-mark custom-weather-mark" title={`現在のタイムライン：${info.label}`}><img src="/header-weather-transparent.png" alt="天気タイムライン"/></div>
+      <div className="forecast-mark custom-weather-mark" title={allWeather?"天気未分類のタイムライン":`現在のタイムライン：${info.label}`}><img src="/header-weather-transparent.png" alt={allWeather?"天気未分類":"天気タイムライン"}/></div>
       <button className="header-tool" aria-label="設定" onClick={()=>setView("settings")}><Settings/></button>
     </header>
 
     <nav className="weather-tabs" aria-label="タイムラインの感情を選択">
-      {weatherOrder.map(key=><button key={key} className={weather===key?"active":""} onClick={()=>{setWeatherWithSlide(key);setView("timeline")}} aria-label={weatherInfo[key].label}><SearchWeatherMark weather={key}/></button>)}
+      {weatherOrder.map(key=><button key={key} className={!allWeather&&weather===key?"active":""} onClick={()=>{setWeatherWithSlide(key);setView("timeline")}} aria-label={weatherInfo[key].label}><SearchWeatherMark weather={key}/></button>)}
     </nav></>}
 
     {view==="timeline"&&dragPreviewWeather&&dragOffset!==0&&<div aria-hidden="true" className={`timeline-area weather-bg ${dragPreviewWeather} weather-adjacent-preview`} style={{transform:`translateX(${dragOffset+(dragOffset>0?-dragWidth:dragWidth)}px)`}}>
@@ -1319,7 +1322,7 @@ export default function HomePage(){
     </div>}
 
     {view==="timeline"&&<div className={`timeline-refresh-indicator ${refreshPull>0||refreshing?"visible":""} ${refreshing?"refreshing":""}`} style={{transform:`translate(-50%, ${Math.min(refreshPull,48)}px)`}} role="status" aria-live="polite"><i/><span>{refreshing?"更新中":"引っ張って更新"}</span></div>}
-    {view==="timeline"&&<div ref={timelineScroll} className={`timeline-area weather-bg ${weather} ${dragOffset!==0?"is-pulling":""} ${refreshDragging?"refresh-pulling":refreshPull>0?"refresh-settling":""}`} style={dragOffset!==0?{transform:`translateX(${dragOffset}px)`}:refreshPull>0?{transform:`translateY(${refreshPull}px)`}:undefined} onWheel={wheelWeather}>
+    {view==="timeline"&&<div ref={timelineScroll} className={`timeline-area ${allWeather?"neutral":"weather-bg "+weather} ${dragOffset!==0?"is-pulling":""} ${refreshDragging?"refresh-pulling":refreshPull>0?"refresh-settling":""}`} style={dragOffset!==0?{transform:`translateX(${dragOffset}px)`}:refreshPull>0?{transform:`translateY(${refreshPull}px)`}:undefined} onWheel={wheelWeather}>
       <div className="sky-feed-heading"><span>この空の声</span><i/><small>新しい順</small></div>
       {feed.map(post=>{const isOwnPost=post.handle===profile.handle;const hasCustomAvatar=isOwnPost&&profile.avatarUrl!==initialProfile.avatarUrl;return <article className="sora-post unified-post-card" key={post.id} onClick={event=>openReplyFromCard(event,post)}>
         <div className="post-head"><button className={`photo-avatar account-link ${isOwnPost?`own-post-avatar ${hasCustomAvatar?"custom-own-avatar":""}`:"generated-avatar avatar-"+((post.id-1)%16+1)}`} style={hasCustomAvatar?{backgroundImage:`url("${profile.avatarUrl}")`,backgroundSize:"cover",backgroundPosition:"center"}:undefined} onClick={()=>isOwnPost?setView("profile"):openAccount({...post,avatarClass:((post.id-1)%16)+1})} aria-label={`${post.name}のプロフィール`}/><div className="identity"><strong>{post.name}</strong><span>{post.handle}</span></div><time>{post.time}</time><span className="post-weather-mark" aria-label={`判定：${weatherInfo[post.weather].label}`}><SearchWeatherMark weather={post.weather}/></span>{!isOwnPost&&<button className="post-more-header" aria-label="投稿メニュー" onClick={event=>{event.stopPropagation();openWeatherQuick(event,post)}}><MoreHorizontal/></button>}</div>
@@ -1332,7 +1335,7 @@ export default function HomePage(){
       <header className="notification-head"><button className="notification-back" onClick={()=>setView("timeline")} aria-label="タイムラインへ戻る">‹</button><div><span>SORA</span><h1>通知</h1></div></header>
       <nav className="notification-tabs" aria-label="通知の種類"><button className={notificationTab==="all"?"active":""} onClick={()=>setNotificationTab("all")}>すべて</button><button className={notificationTab==="posts"?"active":""} onClick={()=>setNotificationTab("posts")}>ツイート</button></nav>
       <div className="notification-feed">
-        <section>{weatherPostGroups.map((group,index)=><button className={`notification-row post-notice grouped-post-notice region-post-in ${notificationsRead?"":"unread"}`} style={{animationDelay:`${240+index*90}ms`}} key={`notice-${group.weather}`} onClick={()=>{setWeather(group.weather);setView("timeline")}}><span className="notice-avatar-stack">{group.avatars.map((avatar,index)=><i className={`generated-avatar avatar-${avatar}`} key={`${group.weather}-${index}`}/>)}</span><span className="notification-copy"><strong>{group.name}さんと他{group.others}人の新しい投稿があります</strong><small>{group.time}</small></span><span className="notice-weather-mini"><SearchWeatherMark weather={group.weather}/></span></button>)}</section>
+        <section>{weatherPostGroups.map((group,index)=><button className={`notification-row post-notice grouped-post-notice region-post-in ${notificationsRead?"":"unread"}`} style={{animationDelay:`${240+index*90}ms`}} key={`notice-${group.weather}`} onClick={()=>{setAllWeather(false);setWeather(group.weather);setView("timeline")}}><span className="notice-avatar-stack">{group.avatars.map((avatar,index)=><i className={`generated-avatar avatar-${avatar}`} key={`${group.weather}-${index}`}/>)}</span><span className="notification-copy"><strong>{group.name}さんと他{group.others}人の新しい投稿があります</strong><small>{group.time}</small></span><span className="notice-weather-mini"><SearchWeatherMark weather={group.weather}/></span></button>)}</section>
         {notificationTab==="all"&&<section><h2>あなたへの反応</h2>
           <button className={`notification-row reaction-notice region-post-in ${notificationsRead?"":"unread"}`} style={{animationDelay:"600ms"}}><span className="notice-avatar generated-avatar avatar-2"/><span className="notification-copy"><strong>デジタル・ノマドさんがいいねしました</strong><p>「帰り道、雲の切れ間から月が…」</p><small>12分前</small></span><Heart fill="currentColor"/></button>
           <button className="notification-row reaction-notice region-post-in" style={{animationDelay:"690ms"}}><span className="notice-avatar generated-avatar avatar-3"/><span className="notification-copy"><strong>ハナコ＠読書垢さんが返信しました</strong><p>その本、私も気になっていました</p><small>1時間前</small></span><MessageCircle fill="currentColor"/></button>
