@@ -1939,3 +1939,12 @@ button[aria-label*="戻る"]:after{
 /* Keep the unclassified timeline aligned with weather timelines. */
 .sora-app.theme-neutral .timeline-area.neutral{padding-left:7px;padding-right:7px}
 .sora-app.theme-neutral .timeline-area.neutral>.sora-post{margin-bottom:7px;border-radius:17px;padding:12px 11px 9px}
+.sora-app.theme-neutral .timeline-area.neutral>.sora-post .photo-avatar{width:43px;height:43px;flex:0 0 43px;box-shadow:none}
+.sora-app.theme-neutral .timeline-area.neutral>.sora-post .identity{gap:2px;margin-left:11px}
+.sora-app.theme-neutral .timeline-area.neutral>.sora-post .identity strong{font-size:11px;color:#092c46;font-weight:800}
+.sora-app.theme-neutral .timeline-area.neutral>.sora-post .identity span,
+.sora-app.theme-neutral .timeline-area.neutral>.sora-post time{font-size:10px;color:#335a75;font-weight:600}
+.sora-app.theme-neutral .timeline-area.neutral>.sora-post>p{margin:14px 2px 13px;font-size:11px;line-height:1.62;color:#082b45;font-weight:600}
+.sora-app.theme-neutral .timeline-area.neutral>.sora-post .metric-row{height:32px;padding:0;justify-content:space-between;gap:0;border-radius:0;background:transparent;color:#214f70}
+.sora-app.theme-neutral .timeline-area.neutral>.sora-post .metric-row button{display:flex!important;color:#214f70;font-size:8px;font-weight:700}
+.sora-app.theme-neutral .timeline-area.neutral>.sora-post .metric-row svg{display:block!important;width:16px;height:16px;stroke-width:2.2}
