@@ -960,6 +960,11 @@ export default function HomePage(){
     setDragPreviewWeather(null);
   };
   const setWeatherWithSlide=(next:Weather)=>{
+    if(!allWeather&&weather===next){
+      setAllWeather(true);
+      resetWeatherSwipe();
+      return;
+    }
     setAllWeather(false);
     resetWeatherSwipe();
     if(weather===next)return;
