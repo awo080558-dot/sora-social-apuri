@@ -1938,7 +1938,7 @@ button[aria-label*="戻る"]:after{
 
 /* Keep the unclassified timeline aligned with weather timelines. */
 .sora-app.theme-neutral .timeline-area.neutral{padding-left:7px;padding-right:7px}
-.sora-app.theme-neutral .timeline-area.neutral>.sora-post{margin-bottom:7px;border-radius:17px;padding:12px 11px 9px}
+.sora-app.theme-neutral .timeline-area.neutral>.sora-post{margin-bottom:7px;border-radius:17px;padding:12px 15px 9px}
 .sora-app.theme-neutral .timeline-area.neutral>.sora-post .photo-avatar{width:43px;height:43px;flex:0 0 43px;box-shadow:none}
 .sora-app.theme-neutral .timeline-area.neutral>.sora-post .identity{gap:2px;margin-left:11px}
 .sora-app.theme-neutral .timeline-area.neutral>.sora-post .identity strong{font-size:11px;color:#092c46;font-weight:800}
