@@ -1949,4 +1949,5 @@ button[aria-label*="戻る"]:after{
 .sora-app.theme-neutral .timeline-area.neutral>.sora-post .metric-row button{display:flex!important;color:#214f70;font-size:8px;font-weight:700}
 .sora-app.theme-neutral .timeline-area.neutral>.sora-post .metric-row svg{display:block!important;width:16px;height:16px;stroke-width:2.2}
 .sora-app.theme-neutral:has(>.timeline-area)>.sora-header{background:rgba(191,215,230,.96)!important;color:#163a56}
+.sora-app.theme-neutral:has(>.timeline-area)>.weather-tabs{background:rgba(191,215,230,.96)!important;color:#163a56}
 .sora-app.theme-neutral:has(>.timeline-area)>.sora-header .notification-trigger.has-unread>i{border-color:#fff}
