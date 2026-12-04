@@ -919,15 +919,24 @@
   mask-image:radial-gradient(circle 41px at 60px calc(100% + 5px),transparent 0 40px,#000 41px);
 }
 .other-cover>button{
-  left:14px;
-  top:14px;
-  display:grid;
-  place-items:center;
-  padding:0;
-  font-size:31px;
-  line-height:1;
-  text-indent:-1px;
-}
+      left:14px;
+      top:14px;
+      display:grid;
+      place-items:center;
+      padding:0;
+      font-size:0;
+      line-height:1;
+      text-indent:-1px;
+    }
+.other-cover>button::before{
+      content:"";
+      width:12px;
+      height:12px;
+      border-left:3px solid #fff;
+      border-bottom:3px solid #fff;
+      transform:rotate(45deg) translate(2px,-2px);
+      transform-origin:center;
+    }
 .other-cover-weather{
   position:static;
   z-index:3;

@@ -3,7 +3,7 @@
 import {
   Bell, ChartNoAxesColumnIncreasing, Cloud, CloudRain, Heart, Home,
   Mail, MessageCircle, Pencil, Repeat2, Search, Send, Settings,
-  Sun, Upload, UserPlus, UserRound, X, Zap, MoreHorizontal, ThumbsUp, ThumbsDown
+  Sun, Upload, UserPlus, UserRound, X, Zap, MoreHorizontal, ThumbsUp, ThumbsDown, ChevronLeft
 } from "lucide-react";
 import { type FormEvent, type MouseEvent, type PointerEvent, type WheelEvent, useEffect, useMemo, useRef, useState } from "react";
 import { RealMap } from "./RealMap";
