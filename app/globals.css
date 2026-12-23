@@ -2014,9 +2014,9 @@ button[aria-label*="戻る"]:after{
 .sora-app:has(>.timeline-area)>.weather-tabs{top:112px}
 .timeline-area.weather-bg{padding-top:190px}
 .sora-app.theme-neutral .timeline-area.neutral{
-  padding-top:214px;
-  scroll-padding-top:214px;
-  background:linear-gradient(180deg,#bec0c2 0 214px,#fff 214px) !important;
+  padding-top:190px;
+  scroll-padding-top:190px;
+  background:linear-gradient(180deg,#bec0c2 0 190px,#fff 190px) !important;
 }
 
 /* Neutral mode: keep the whole lowered top area on one consistent gray tone. */
