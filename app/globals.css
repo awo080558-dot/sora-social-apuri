@@ -2050,3 +2050,9 @@ button[aria-label*="戻る"]:after{
   padding:15px 15px 11px;
   border-radius:22px!important;
 }
+
+/* Weather controls keep the same geometry in selected and unselected states. */
+.sora-app:has(>.timeline-area)>.weather-tabs button,
+.sora-app:has(>.timeline-area)>.weather-tabs button.active{
+  transform:none!important;
+}
