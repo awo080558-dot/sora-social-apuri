@@ -92,31 +92,39 @@ export function RealMap({notify,onOpenReply}:{notify:(message:string)=>void;onOp
 
   const areaNotes=prefecturePosts[area]||prefecturePosts["日本"];
   const areaTrend=areaTrendWeather(area);
+  const cleanNote=(note:string)=>note.replace(/[。！？]+$/g,"");
+  // Give each card a different voice: observation, food memory, practical tip,
+  // quoted conversation, reflection, and a question for other travellers.
+  // This keeps the map feed from looking like six copies of one template.
   const variedBodies=[
-    areaNotes[0].split("。")[0]+"。",
-    `${areaNotes[1]} しばらくその場にいたけど、時間がゆっくり流れている感じがしてよかった。`,
-    areaNotes[2],
-    `${areaNotes[3]} 予定にはなかった寄り道だったけど、こういう偶然があるから歩くのは楽しい。次に${area}へ来たときも、また寄ってみたい。`,
-    `${areaNotes[4]} 写真に残すより、その場で見ていた時間のほうが長かった。`,
-    `${areaNotes[5]} 帰ってから写真を見返したら、現地では気づかなかったものまで写っていた。今度は急がず、もう少しゆっくり歩いてみようと思う。${area}でおすすめの場所があったら知りたい。`,
+    `${cleanNote(areaNotes[0])}。写真を撮ったあともしばらくその場を離れられないくらい、空気まで印象に残った。`,
+    `旅先でまず気になったのが、${cleanNote(areaNotes[1])}。店の人に食べ方を聞いたら、地元の話まで教えてくれた。`,
+    `【旅メモ】${cleanNote(areaNotes[2])}。混む時間を少し外すだけで、景色をゆっくり楽しめた。`,
+    `同行した友人が「${cleanNote(areaNotes[3])}」と言っていた。帰り道までその話をしていて、予定外の寄り道が一番の思い出になった。`,
+    `${cleanNote(areaNotes[4])}。手に取った瞬間の重さや匂いまで、帰ってからも何度も思い出している。`,
+    `次に${area}へ行く人へ。${cleanNote(areaNotes[5])}。おすすめの時間帯や立ち寄り方があれば教えてほしい。`,
   ];
-  const regionalPosts=[
-    {avatar:"🚃",name:"途中下車の記録",handle:"@yorimichi_train",time:"8分前",body:variedBodies[0]},
-    {avatar:"☕",name:"町の喫茶店",handle:"@kissaten_note",time:"21分前",body:variedBodies[1]},
-    {avatar:"📷",name:"きょうの路地",handle:"@roji_snap",time:"46分前",body:variedBodies[2]},
-    {avatar:"🥐",name:"朝ごはん部",handle:"@asa_pan_log",time:"1時間前",body:variedBodies[3]},
-    {avatar:"🐕",name:"柴犬こむぎ",handle:"@komugi_walk",time:"2時間前",body:variedBodies[4]},
-    {avatar:"🎧",name:"帰り道プレイリスト",handle:"@walk_and_music",time:"3時間前",body:variedBodies[5]},
+  const authorPool=[
+    {avatar:"🚃",name:"途中下車の記録",handle:"@yorimichi_train"},
+    {avatar:"☕",name:"町の喫茶店",handle:"@kissaten_note"},
+    {avatar:"📷",name:"きょうの路地",handle:"@roji_snap"},
+    {avatar:"🥐",name:"週末遠足",handle:"@shumatsu_walk"},
+    {avatar:"🐕",name:"散歩の余白",handle:"@sanpo_yohaku"},
+    {avatar:"🎧",name:"帰り道プレイリスト",handle:"@walk_and_music"},
   ];
+  const areaHash=[...area].reduce((sum,char)=>sum+(char.codePointAt(0)||0),0);
+  const times=["8分前","21分前","46分前","1時間前","2時間前","3時間前"];
+  const regionalPosts=variedBodies.map((body,index)=>{
+    const author=authorPool[(areaHash+index)%authorPool.length];
+    return {...author,time:times[index],body};
+  });
   const displayedPosts=regionalPosts;
-  const engagement=[
-    {replies:"3",reposts:"1",likes:"42",views:"386"},
-    {replies:"0",reposts:"4",likes:"118",views:"742"},
-    {replies:"7",reposts:"2",likes:"76",views:"519"},
-    {replies:"2",reposts:"0",likes:"31",views:"204"},
-    {replies:"11",reposts:"6",likes:"163",views:"891"},
-    {replies:"1",reposts:"3",likes:"59",views:"427"},
-  ];
+  const engagement=regionalPosts.map((_,index)=>({
+    replies:String(2+((areaHash+index*3)%10)),
+    reposts:String((areaHash+index)%6),
+    likes:String(34+((areaHash*3+index*29)%170)),
+    views:String(180+((areaHash*7+index*91)%760)),
+  }));
   const openCard=(event:MouseEvent<HTMLElement>,post:MapReplyPost)=>{
     if((event.target as HTMLElement).closest("button,a,input,textarea,label,.photo-avatar"))return;
     onOpenReply(post);
