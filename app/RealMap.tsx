@@ -43,7 +43,9 @@ export function RealMap({notify,onOpenReply}:{notify:(message:string)=>void;onOp
             const name=feature?.properties?.nam_ja||"選択エリア";
             setArea(name);
             const bounds=(layer as {getBounds?:()=>import("leaflet").LatLngBounds}).getBounds?.();
-            if(bounds) map.fitBounds(bounds,{padding:[22,22],animate:true,duration:.35,maxZoom:11});
+            // Keep the selected prefecture fully visible. A deep zoom made the
+            // map look broken because the weather marker was clipped off-screen.
+            if(bounds) map.fitBounds(bounds,{padding:[42,42],animate:true,duration:.35,maxZoom:8});
           });
         },
       }).addTo(map);
