@@ -98,10 +98,10 @@ export function RealMap({notify,onOpenReply}:{notify:(message:string)=>void;onOp
   // This keeps the map feed from looking like six copies of one template.
   const variedBodies=[
     `${cleanNote(areaNotes[0])}。写真を撮ったあともしばらくその場を離れられないくらい、空気まで印象に残った。`,
-    `旅先でまず気になったのが、${cleanNote(areaNotes[1])}。店の人に食べ方を聞いたら、地元の話まで教えてくれた。`,
-    `【旅メモ】${cleanNote(areaNotes[2])}。混む時間を少し外すだけで、景色をゆっくり楽しめた。`,
-    `同行した友人が「${cleanNote(areaNotes[3])}」と言っていた。帰り道までその話をしていて、予定外の寄り道が一番の思い出になった。`,
-    `${cleanNote(areaNotes[4])}。手に取った瞬間の重さや匂いまで、帰ってからも何度も思い出している。`,
+    `旅先でまず気になったのが、${cleanNote(areaNotes[1])}。見つけた瞬間に立ち止まって、同行者と「また来たいね」と話した。`,
+    `【旅メモ】${cleanNote(areaNotes[2])}。行く前に時間だけ確認しておくと、焦らず楽しめそう。`,
+    `その場で友人が「${cleanNote(areaNotes[3])}」と笑っていた。予定外の寄り道が、今回いちばんの思い出になった。`,
+    `${cleanNote(areaNotes[4])}。写真だけでは伝わらない音や匂いまで、帰ってからも何度も思い出している。`,
     `次に${area}へ行く人へ。${cleanNote(areaNotes[5])}。おすすめの時間帯や立ち寄り方があれば教えてほしい。`,
   ];
   const authorPool=[
