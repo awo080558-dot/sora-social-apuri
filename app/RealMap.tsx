@@ -27,6 +27,25 @@ const residentBodies=[
   "いつもの道で季節の花が咲いているのに気づいた。こういう小さな変化がうれしい。",
   "昼休みに同僚と最近見た映画の話をした。帰りにおすすめされていた作品を探してみる。",
   "夕方に少し散歩した。特別なことはないけれど、歩くだけで気分が軽くなった。",
+  "冷蔵庫の残り物で作った炒め物が思ったよりおいしかった。次も同じ味にできるかは分からない。",
+  "朝の支度中に好きな曲が流れてきて、出かけるまでの気分が少し上向いた。",
+  "読みかけの本をやっと最後まで読めた。寝る前の少しの時間でも続けてよかった。",
+  "今日は作業が思うように進まなかったので、早めに切り上げて温かいものを食べた。",
+  "友達から急に電話がきた。用事はなかったけど、声を聞けただけで安心した。",
+  "いつも混んでいる時間を避けて出たら、電車で座れた。朝から小さく得をした気分。",
+  "家の植物に新しい葉が出ていた。昨日まで気づかなかったことがうれしい。",
+  "買い物の帰りに空がきれいだったので、少し遠回りしてから帰った。",
+  "予定を詰め込みすぎていたので、ひとつだけ来週に回した。気持ちに余白ができた。",
+  "近所の人におすすめの店を教えてもらった。今度、時間のある日に行ってみたい。",
+  "洗濯物を取り込んでいたら、風に飛ばされた靴下がベランダの隅から出てきた。",
+  "久しぶりに家で料理をした。手間はかかったけど、出来上がるまでの時間も楽しかった。",
+  "仕事で小さなミスをした。落ち込んだけど、次に同じことをしない方法は考えられた。",
+  "帰宅したら頼んでいた荷物が届いていた。箱を開ける前の時間がいちばん楽しい。",
+  "休日の朝に掃除を始めたら、昔なくしたと思っていたものが棚の奥から出てきた。",
+  "昼寝をしすぎてしまった。予定は少しずれたけど、久しぶりによく眠れた。",
+  "家族と夕飯を食べながら、どうでもいい話で笑った。こういう時間がいちばん落ち着く。",
+  "帰り道で犬の散歩をしている人と目が合った。犬がしっぽを振ってくれてうれしかった。",
+  "明日の予定を確認していたら、楽しみにしていた約束が近づいていることに気づいた。",
 ];
 
 export function RealMap({notify,onOpenReply}:{notify:(message:string)=>void;onOpenReply:(post:MapReplyPost)=>void}){
@@ -107,7 +126,7 @@ export function RealMap({notify,onOpenReply}:{notify:(message:string)=>void;onOp
 
   const areaTrend=areaTrendWeather(area);
   const areaHash=[...area].reduce((sum,char)=>sum+(char.codePointAt(0)||0),0);
-  const variedBodies=residentBodies.map((_,index)=>residentBodies[(areaHash+index)%residentBodies.length]);
+  const variedBodies=Array.from({length:6},(_,index)=>residentBodies[(areaHash*3+index*5)%residentBodies.length]);
   const authorPool=[
     {avatar:"☀️",name:"朝の記録",handle:"@asa_no_kiroku"},
     {avatar:"☕",name:"仕事帰りのメモ",handle:"@kaeri_memo"},
