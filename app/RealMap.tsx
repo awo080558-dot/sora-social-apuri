@@ -2,7 +2,6 @@
 
 import { ChartNoAxesColumnIncreasing, Heart, MessageCircle, Repeat2, Upload } from "lucide-react";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { prefecturePosts } from "./prefecturePosts";
 
 const areaTrendWeather=(name:string)=>{
   const trends=[{key:"sunny",label:"晴れ"},{key:"cloudy",label:"曇り"},{key:"rainy",label:"雨"},{key:"storm",label:"雷雨"}];
@@ -18,6 +17,17 @@ const mapWeatherSvg=(weather:string)=>{
 };
 
 type MapReplyPost={id:number;weather:"sunny"|"cloudy"|"rainy"|"storm";name:string;handle:string;avatar:string;time:string;body:string;replies:string;reposts:string;likes:string;views:string};
+
+// 地図の投稿は「その地域にいる人の普段のつぶやき」として表示する。
+// 地名や観光地を無理に入れず、場所を選んでも自然な日常投稿になるようにする。
+const residentBodies=[
+  "朝、近所のパン屋に寄ったら焼きたてが出ていて、予定より少しゆっくり帰ってきた。",
+  "仕事帰りにスーパーへ。目当てのものは売り切れだったけど、別のお菓子を買ってしまった。",
+  "今日は家で洗濯を片付けながら音楽を聴いていた。窓を開けたら風が気持ちよかった。",
+  "いつもの道で季節の花が咲いているのに気づいた。こういう小さな変化がうれしい。",
+  "昼休みに同僚と最近見た映画の話をした。帰りにおすすめされていた作品を探してみる。",
+  "夕方に少し散歩した。特別なことはないけれど、歩くだけで気分が軽くなった。",
+];
 
 export function RealMap({notify,onOpenReply}:{notify:(message:string)=>void;onOpenReply:(post:MapReplyPost)=>void}){
   const mapNode=useRef<HTMLDivElement>(null);
@@ -39,13 +49,19 @@ export function RealMap({notify,onOpenReply}:{notify:(message:string)=>void;onOp
       const japan=L.geoJSON(boundary,{
         style:{fillColor:"#c9e5c0",fillOpacity:1,color:"#ffffff",weight:.8},
         onEachFeature:(feature,layer)=>{
-          layer.on("click",()=>{
+          layer.on("click",(event)=>{
             const name=feature?.properties?.nam_ja||"選択エリア";
             setArea(name);
             const bounds=(layer as {getBounds?:()=>import("leaflet").LatLngBounds}).getBounds?.();
-            // Keep the selected prefecture fully visible.  A very deep zoom made
-            // the map look like a broken screen with the weather marker clipped.
-            if(bounds) map.fitBounds(bounds,{padding:[42,42],animate:true,duration:.35,maxZoom:8});
+            // Tokyo and a few island prefectures have a huge bounding box. If we
+            // fit that entire box, the mainland moves to a corner and the map
+            // becomes mostly blank. Focus on the point the user actually tapped.
+            const extent=bounds?Math.max(bounds.getEast()-bounds.getWest(),bounds.getNorth()-bounds.getSouth()):0;
+            if(bounds&&extent<=6){
+              map.fitBounds(bounds,{padding:[42,42],animate:true,duration:.35,maxZoom:8});
+            }else{
+              map.flyTo(event.latlng,7.5,{animate:true,duration:.35});
+            }
           });
         },
       }).addTo(map);
@@ -81,7 +97,6 @@ export function RealMap({notify,onOpenReply}:{notify:(message:string)=>void;onOp
         const visibleBounds=map.getBounds().pad(-.08);
         nationalMarker.setOpacity(z<6&&visibleBounds.contains(nationalMarker.getLatLng())?1:0);
         trendMarkers.forEach(marker=>marker.setOpacity(z>=6&&visibleBounds.contains(marker.getLatLng())?1:0));
-        if(z<=5)setArea("日本");
       };
       map.on("moveend zoomend",updateTrendMarkers);
       updateTrendMarkers();
@@ -90,29 +105,17 @@ export function RealMap({notify,onOpenReply}:{notify:(message:string)=>void;onOp
     return()=>{active=false;mapInstance.current?.remove();mapInstance.current=null};
   },[]);
 
-  const areaNotes=prefecturePosts[area]||prefecturePosts["日本"];
   const areaTrend=areaTrendWeather(area);
-  const cleanNote=(note:string)=>note.replace(/[。！？]+$/g,"");
-  // Give each card a different voice: observation, food memory, practical tip,
-  // quoted conversation, reflection, and a question for other travellers.
-  // This keeps the map feed from looking like six copies of one template.
-  const variedBodies=[
-    `${cleanNote(areaNotes[0])}。写真を撮ったあともしばらくその場を離れられないくらい、空気まで印象に残った。`,
-    `旅先でまず気になったのが、${cleanNote(areaNotes[1])}。見つけた瞬間に立ち止まって、同行者と「また来たいね」と話した。`,
-    `【旅メモ】${cleanNote(areaNotes[2])}。行く前に時間だけ確認しておくと、焦らず楽しめそう。`,
-    `その場で友人が「${cleanNote(areaNotes[3])}」と笑っていた。予定外の寄り道が、今回いちばんの思い出になった。`,
-    `${cleanNote(areaNotes[4])}。写真だけでは伝わらない音や匂いまで、帰ってからも何度も思い出している。`,
-    `次に${area}へ行く人へ。${cleanNote(areaNotes[5])}。おすすめの時間帯や立ち寄り方があれば教えてほしい。`,
-  ];
-  const authorPool=[
-    {avatar:"🚃",name:"途中下車の記録",handle:"@yorimichi_train"},
-    {avatar:"☕",name:"町の喫茶店",handle:"@kissaten_note"},
-    {avatar:"📷",name:"きょうの路地",handle:"@roji_snap"},
-    {avatar:"🥐",name:"週末遠足",handle:"@shumatsu_walk"},
-    {avatar:"🐕",name:"散歩の余白",handle:"@sanpo_yohaku"},
-    {avatar:"🎧",name:"帰り道プレイリスト",handle:"@walk_and_music"},
-  ];
   const areaHash=[...area].reduce((sum,char)=>sum+(char.codePointAt(0)||0),0);
+  const variedBodies=residentBodies.map((_,index)=>residentBodies[(areaHash+index)%residentBodies.length]);
+  const authorPool=[
+    {avatar:"☀️",name:"朝の記録",handle:"@asa_no_kiroku"},
+    {avatar:"☕",name:"仕事帰りのメモ",handle:"@kaeri_memo"},
+    {avatar:"📷",name:"いつもの散歩",handle:"@itsumo_sanpo"},
+    {avatar:"🥐",name:"台所から",handle:"@daidokoro_log"},
+    {avatar:"🐕",name:"窓辺の人",handle:"@madobe_person"},
+    {avatar:"🎧",name:"休日の余白",handle:"@kyujitsu_yohaku"},
+  ];
   const times=["8分前","21分前","46分前","1時間前","2時間前","3時間前"];
   const regionalPosts=variedBodies.map((body,index)=>{
     const author=authorPool[(areaHash+index)%authorPool.length];
