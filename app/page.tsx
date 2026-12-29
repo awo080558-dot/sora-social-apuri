@@ -1211,7 +1211,6 @@ export default function HomePage(){
       const target=event.target as HTMLElement;
       if(target.closest("button,a,input,textarea,.metric-row"))return;
       const touch=event.touches[0];
-      if(touch.clientX>48)return;
       profileBackGesture.current={x:touch.clientX,y:touch.clientY};
     };
     const moveBack=(event:globalThis.TouchEvent)=>{
@@ -1220,8 +1219,8 @@ export default function HomePage(){
       if(!start||!touch)return;
       const dx=touch.clientX-start.x;
       const dy=touch.clientY-start.y;
-      if(Math.abs(dy)>Math.abs(dx)*1.15||dx<0){profileBackGesture.current=null;return}
-      if(dx>=8)event.preventDefault();
+      if(Math.abs(dy)>Math.abs(dx)*1.15||dx>0){profileBackGesture.current=null;return}
+      if(dx<=-8)event.preventDefault();
     };
     const finishBack=(event:globalThis.TouchEvent)=>{
       const start=profileBackGesture.current;
@@ -1229,7 +1228,7 @@ export default function HomePage(){
       const dx=start&&touch?touch.clientX-start.x:0;
       const dy=start&&touch?touch.clientY-start.y:0;
       profileBackGesture.current=null;
-      if(dx>=72&&Math.abs(dy)<Math.max(56,dx*.7))closeUserProfile();
+      if(dx<=-72&&Math.abs(dy)<Math.max(56,Math.abs(dx)*.7))closeUserProfile();
     };
     surface.addEventListener("touchstart",beginBack,{passive:true});
     surface.addEventListener("touchmove",moveBack,{passive:false});
