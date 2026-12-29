@@ -248,6 +248,9 @@
   touch-action:auto;
   overscroll-behavior-x:contain;
 }
+.sora-app.user-profile-swipe-enabled{
+  touch-action:pan-y;
+}
 .timeline-area.weather-bg.is-pulling{
   position:relative;
   z-index:3;

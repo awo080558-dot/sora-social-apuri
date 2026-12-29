@@ -1203,45 +1203,6 @@ export default function HomePage(){
       clearRefreshTimers();
     };
   },[view,currentAccountId]);
-  useEffect(()=>{
-    const surface=appSurface.current;
-    if(!surface||view!=="userProfile")return;
-    const beginBack=(event:globalThis.TouchEvent)=>{
-      if(event.touches.length!==1)return;
-      const target=event.target as HTMLElement;
-      if(target.closest("button,a,input,textarea,.metric-row"))return;
-      const touch=event.touches[0];
-      profileBackGesture.current={x:touch.clientX,y:touch.clientY};
-    };
-    const moveBack=(event:globalThis.TouchEvent)=>{
-      const start=profileBackGesture.current;
-      const touch=event.touches[0];
-      if(!start||!touch)return;
-      const dx=touch.clientX-start.x;
-      const dy=touch.clientY-start.y;
-      if(Math.abs(dy)>Math.abs(dx)*1.15||dx>0){profileBackGesture.current=null;return}
-      if(dx<=-8)event.preventDefault();
-    };
-    const finishBack=(event:globalThis.TouchEvent)=>{
-      const start=profileBackGesture.current;
-      const touch=event.changedTouches[0];
-      const dx=start&&touch?touch.clientX-start.x:0;
-      const dy=start&&touch?touch.clientY-start.y:0;
-      profileBackGesture.current=null;
-      if(dx<=-72&&Math.abs(dy)<Math.max(56,Math.abs(dx)*.7))closeUserProfile();
-    };
-    surface.addEventListener("touchstart",beginBack,{passive:true});
-    surface.addEventListener("touchmove",moveBack,{passive:false});
-    surface.addEventListener("touchend",finishBack,{passive:true});
-    surface.addEventListener("touchcancel",finishBack,{passive:true});
-    return()=>{
-      surface.removeEventListener("touchstart",beginBack);
-      surface.removeEventListener("touchmove",moveBack);
-      surface.removeEventListener("touchend",finishBack);
-      surface.removeEventListener("touchcancel",finishBack);
-      profileBackGesture.current=null;
-    };
-  },[view,accountReturnView]);
   const openSearchHome=()=>{
     setKeyboardOpen(false);
     setQuery("");
@@ -1252,6 +1213,28 @@ export default function HomePage(){
   };
   const openAccount=(account:Account,returnView:View="timeline")=>{setSelectedAccount(account);setAccountReturnView(returnView);setView("userProfile")};
   const closeUserProfile=()=>{setSelectedAccount(null);setView(accountReturnView)};
+  const startProfileBack=(event:PointerEvent<HTMLElement>)=>{
+    if(view!=="userProfile"||!event.isPrimary||(event.pointerType==="mouse"&&event.button!==0))return;
+    const target=event.target as HTMLElement;
+    if(target.closest("button,a,input,textarea,.metric-row"))return;
+    profileBackGesture.current={x:event.clientX,y:event.clientY};
+  };
+  const moveProfileBack=(event:PointerEvent<HTMLElement>)=>{
+    const start=profileBackGesture.current;
+    if(!start)return;
+    const dx=event.clientX-start.x;
+    const dy=event.clientY-start.y;
+    if(Math.abs(dy)>Math.abs(dx)*1.15||dx>0){profileBackGesture.current=null;return}
+    if(dx<=-8)event.preventDefault();
+  };
+  const finishProfileBack=(event:PointerEvent<HTMLElement>)=>{
+    const start=profileBackGesture.current;
+    if(!start)return;
+    const dx=event.clientX-start.x;
+    const dy=event.clientY-start.y;
+    profileBackGesture.current=null;
+    if(dx<=-72&&Math.abs(dy)<Math.max(56,Math.abs(dx)*.7))closeUserProfile();
+  };
   const openOwnDirectory=(nextView:"following"|"followers")=>{setDirectoryAccount(null);setView(nextView)};
   const openAccountDirectory=(nextView:"following"|"followers")=>{if(selectedAccount)setDirectoryAccount(selectedAccount);setView(nextView)};
   const isFollowing=(handle:string)=>followedHandles.includes(handle);
@@ -1342,7 +1325,7 @@ export default function HomePage(){
     }finally{setAccountCreating(false)}
   };
 
-    return <main className="sora-stage"><section ref={appSurface} aria-hidden={replyTarget?true:undefined} className={`sora-app ${allWeather?"theme-neutral":"theme-"+weather} ${view==="timeline"?"timeline-swipe-enabled timeline-page-enter":""} ${replyReturning?"reply-returning":""} ${replyTarget?"reply-background-suspended":""}`} onPointerDown={view==="timeline"&&!allWeather?startWeatherSwipe:undefined} onPointerMove={view==="timeline"?moveWeatherSwipe:undefined} onPointerUp={view==="timeline"?endWeatherSwipe:undefined} onPointerCancel={e=>{if(e.pointerType==="mouse")resetWeatherSwipe()}} onLostPointerCapture={e=>{if(e.pointerType==="mouse"&&horizontalGesture.current)resetWeatherSwipe()}} onClickCapture={e=>{if(suppressSwipeClick.current){e.preventDefault();e.stopPropagation();suppressSwipeClick.current=false}}}>
+    return <main className="sora-stage"><section ref={appSurface} aria-hidden={replyTarget?true:undefined} className={`sora-app ${allWeather?"theme-neutral":"theme-"+weather} ${view==="timeline"?"timeline-swipe-enabled timeline-page-enter":""} ${view==="userProfile"?"user-profile-swipe-enabled":""} ${replyReturning?"reply-returning":""} ${replyTarget?"reply-background-suspended":""}`} onPointerDown={view==="timeline"&&!allWeather?startWeatherSwipe:view==="userProfile"?startProfileBack:undefined} onPointerMove={view==="timeline"?moveWeatherSwipe:view==="userProfile"?moveProfileBack:undefined} onPointerUp={view==="timeline"?endWeatherSwipe:view==="userProfile"?finishProfileBack:undefined} onPointerCancel={e=>{if(view==="userProfile")profileBackGesture.current=null;if(e.pointerType==="mouse")resetWeatherSwipe()}} onLostPointerCapture={e=>{if(view==="userProfile")profileBackGesture.current=null;if(e.pointerType==="mouse"&&horizontalGesture.current)resetWeatherSwipe()}} onClickCapture={e=>{if(suppressSwipeClick.current){e.preventDefault();e.stopPropagation();suppressSwipeClick.current=false}}}>
     {view==="timeline"&&<><header className="sora-header">
       <button className={`header-tool notification-trigger ${notificationsRead?"":"has-unread"}`} aria-label="通知" onClick={()=>setView("notifications")}><Bell/><i/></button>
       <div className="forecast-mark custom-weather-mark" title={allWeather?"天気未分類のタイムライン":`現在のタイムライン：${info.label}`}><img src="/header-weather-transparent.png" alt={allWeather?"天気未分類":"天気タイムライン"}/></div>
