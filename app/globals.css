@@ -925,27 +925,38 @@
   mask-image:radial-gradient(circle 41px at 60px calc(100% + 5px),transparent 0 40px,#000 41px);
 }
 .other-cover>button{
-      left:14px;
-      top:14px;
-      display:grid;
-      place-items:center;
-      padding:0;
-      font-size:0;
-      line-height:1;
-      text-indent:-1px;
-    }
-.other-cover>button::before{
-      content:"";
-      position:absolute;
-      left:50%;
-      top:50%;
-      width:20px;
-      height:24px;
-      background:#fff;
-      clip-path:polygon(78% 0,100% 0,22% 50%,100% 100%,78% 100%,0 50%);
-      transform:translate(-50%,-50%);
-      transform-origin:center;
-    }
+  left:15px;
+  top:15px;
+  width:42px;
+  height:42px;
+  border:1px solid rgba(255,255,255,.68);
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  padding:0;
+  font-size:0;
+  line-height:1;
+  text-indent:0;
+  background:linear-gradient(145deg,rgba(24,49,62,.48),rgba(19,38,51,.24));
+  color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 8px 20px rgba(8,26,38,.24);
+  backdrop-filter:blur(14px) saturate(1.25);
+  -webkit-backdrop-filter:blur(14px) saturate(1.25);
+  cursor:pointer;
+  transition:transform .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.other-cover>button svg{
+  width:23px;
+  height:23px;
+  stroke-width:2.3;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.18));
+}
+.other-cover>button:hover{
+  background:linear-gradient(145deg,rgba(40,79,96,.62),rgba(20,44,58,.38));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px rgba(8,26,38,.3);
+  transform:translateY(-1px);
+}
+.other-cover>button:active{transform:scale(.94)}
 .other-cover-weather{
   position:static;
   z-index:3;
