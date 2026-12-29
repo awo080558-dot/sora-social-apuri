@@ -617,6 +617,7 @@ export default function HomePage(){
   const replyPageScroll=useRef<HTMLDivElement|null>(null);
   const horizontalGesture=useRef<{x:number;y:number}|null>(null);
   const profileBackGesture=useRef<{x:number;y:number}|null>(null);
+  const profileBackAxis=useRef<"pending"|"horizontal"|"vertical">("pending");
   const refreshGesture=useRef<{x:number;y:number;latestY:number;startedAt:number;active:boolean}|null>(null);
   const refreshingRef=useRef(false);
   const refreshTimers=useRef<number[]>([]);
@@ -1133,12 +1134,15 @@ export default function HomePage(){
   useEffect(()=>{
     const surface=appSurface.current;
     if(!surface||view!=="userProfile")return;
+    const profilePage=surface.querySelector<HTMLElement>(".other-profile");
+    if(!profilePage)return;
     const beginTouch=(event:globalThis.TouchEvent)=>{
       if(event.touches.length!==1)return;
       const target=event.target as HTMLElement;
       if(target.closest("button,a,input,textarea,.metric-row"))return;
       const touch=event.touches[0];
       profileBackGesture.current={x:touch.clientX,y:touch.clientY};
+      profileBackAxis.current="pending";
     };
     const moveTouch=(event:globalThis.TouchEvent)=>{
       const start=profileBackGesture.current;
@@ -1148,10 +1152,26 @@ export default function HomePage(){
       const dy=touch.clientY-start.y;
       const absX=Math.abs(dx);
       const absY=Math.abs(dy);
-      if(Math.max(absX,absY)<4)return;
-      if(absY>=8&&absY>absX*1.3){profileBackGesture.current=null;return}
-      if(dx>=0){profileBackGesture.current=null;return}
-      if(absX<=absY*.7)return;
+      if(profileBackAxis.current==="vertical")return;
+      if(profileBackAxis.current==="pending"){
+        if(Math.max(absX,absY)<4)return;
+        if(absY>=8&&absY>absX*1.3){
+          profileBackAxis.current="vertical";
+          profileBackGesture.current=null;
+          return;
+        }
+        if(absX>=4&&absX>absY*.7){
+          profileBackAxis.current="horizontal";
+        }else if(Math.max(absX,absY)>=14){
+          profileBackAxis.current=absX>=absY?"horizontal":"vertical";
+          if(profileBackAxis.current==="vertical"){
+            profileBackGesture.current=null;
+            return;
+          }
+        }else return;
+      }
+      if(profileBackAxis.current!=="horizontal")return;
+      if(dx>=0){profileBackGesture.current=null;profileBackAxis.current="pending";return}
       event.preventDefault();
     };
     const finishTouch=(event:globalThis.TouchEvent)=>{
@@ -1160,19 +1180,22 @@ export default function HomePage(){
       const dx=start&&touch?touch.clientX-start.x:0;
       const dy=start&&touch?touch.clientY-start.y:0;
       profileBackGesture.current=null;
-      if(dx<=-30&&Math.abs(dy)<Math.max(56,Math.abs(dx)*.7))closeUserProfile();
+      const shouldGoBack=profileBackAxis.current==="horizontal"&&dx<=-24&&Math.abs(dy)<Math.max(56,Math.abs(dx)*.7);
+      profileBackAxis.current="pending";
+      if(shouldGoBack)closeUserProfile();
     };
-    const cancelTouch=()=>{profileBackGesture.current=null};
-    surface.addEventListener("touchstart",beginTouch,{passive:true});
-    surface.addEventListener("touchmove",moveTouch,{passive:false});
-    surface.addEventListener("touchend",finishTouch,{passive:true});
-    surface.addEventListener("touchcancel",cancelTouch,{passive:true});
+    const cancelTouch=()=>{profileBackGesture.current=null;profileBackAxis.current="pending"};
+    profilePage.addEventListener("touchstart",beginTouch,{passive:true});
+    profilePage.addEventListener("touchmove",moveTouch,{passive:false});
+    profilePage.addEventListener("touchend",finishTouch,{passive:true});
+    profilePage.addEventListener("touchcancel",cancelTouch,{passive:true});
     return()=>{
-      surface.removeEventListener("touchstart",beginTouch);
-      surface.removeEventListener("touchmove",moveTouch);
-      surface.removeEventListener("touchend",finishTouch);
-      surface.removeEventListener("touchcancel",cancelTouch);
+      profilePage.removeEventListener("touchstart",beginTouch);
+      profilePage.removeEventListener("touchmove",moveTouch);
+      profilePage.removeEventListener("touchend",finishTouch);
+      profilePage.removeEventListener("touchcancel",cancelTouch);
       profileBackGesture.current=null;
+      profileBackAxis.current="pending";
     };
   },[view,accountReturnView]);
   useEffect(()=>{

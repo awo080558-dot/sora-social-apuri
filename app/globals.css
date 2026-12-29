@@ -251,6 +251,10 @@
 .sora-app.user-profile-swipe-enabled{
   touch-action:pan-y;
 }
+.sora-app.user-profile-swipe-enabled .other-profile{
+  touch-action:pan-y;
+  overscroll-behavior-x:contain;
+}
 .timeline-area.weather-bg.is-pulling{
   position:relative;
   z-index:3;
