@@ -1131,6 +1131,51 @@ export default function HomePage(){
     };
   },[view,weather]);
   useEffect(()=>{
+    const surface=appSurface.current;
+    if(!surface||view!=="userProfile")return;
+    const beginTouch=(event:globalThis.TouchEvent)=>{
+      if(event.touches.length!==1)return;
+      const target=event.target as HTMLElement;
+      if(target.closest("button,a,input,textarea,.metric-row"))return;
+      const touch=event.touches[0];
+      profileBackGesture.current={x:touch.clientX,y:touch.clientY};
+    };
+    const moveTouch=(event:globalThis.TouchEvent)=>{
+      const start=profileBackGesture.current;
+      const touch=event.touches[0];
+      if(!start||!touch)return;
+      const dx=touch.clientX-start.x;
+      const dy=touch.clientY-start.y;
+      const absX=Math.abs(dx);
+      const absY=Math.abs(dy);
+      if(Math.max(absX,absY)<4)return;
+      if(absY>=8&&absY>absX*1.3){profileBackGesture.current=null;return}
+      if(dx>=0){profileBackGesture.current=null;return}
+      if(absX<=absY*.7)return;
+      event.preventDefault();
+    };
+    const finishTouch=(event:globalThis.TouchEvent)=>{
+      const start=profileBackGesture.current;
+      const touch=event.changedTouches[0];
+      const dx=start&&touch?touch.clientX-start.x:0;
+      const dy=start&&touch?touch.clientY-start.y:0;
+      profileBackGesture.current=null;
+      if(dx<=-30&&Math.abs(dy)<Math.max(56,Math.abs(dx)*.7))closeUserProfile();
+    };
+    const cancelTouch=()=>{profileBackGesture.current=null};
+    surface.addEventListener("touchstart",beginTouch,{passive:true});
+    surface.addEventListener("touchmove",moveTouch,{passive:false});
+    surface.addEventListener("touchend",finishTouch,{passive:true});
+    surface.addEventListener("touchcancel",cancelTouch,{passive:true});
+    return()=>{
+      surface.removeEventListener("touchstart",beginTouch);
+      surface.removeEventListener("touchmove",moveTouch);
+      surface.removeEventListener("touchend",finishTouch);
+      surface.removeEventListener("touchcancel",cancelTouch);
+      profileBackGesture.current=null;
+    };
+  },[view,accountReturnView]);
+  useEffect(()=>{
     const timeline=timelineScroll.current;
     if(view!=="timeline"||!timeline)return;
     const clearRefreshTimers=()=>{
@@ -1214,12 +1259,13 @@ export default function HomePage(){
   const openAccount=(account:Account,returnView:View="timeline")=>{setSelectedAccount(account);setAccountReturnView(returnView);setView("userProfile")};
   const closeUserProfile=()=>{setSelectedAccount(null);setView(accountReturnView)};
   const startProfileBack=(event:PointerEvent<HTMLElement>)=>{
-    if(view!=="userProfile"||!event.isPrimary||(event.pointerType==="mouse"&&event.button!==0))return;
+    if(view!=="userProfile"||event.pointerType!=="mouse"||!event.isPrimary||event.button!==0)return;
     const target=event.target as HTMLElement;
     if(target.closest("button,a,input,textarea,.metric-row"))return;
     profileBackGesture.current={x:event.clientX,y:event.clientY};
   };
   const moveProfileBack=(event:PointerEvent<HTMLElement>)=>{
+    if(event.pointerType!=="mouse")return;
     const start=profileBackGesture.current;
     if(!start)return;
     const dx=event.clientX-start.x;
@@ -1228,6 +1274,7 @@ export default function HomePage(){
     if(dx<=-8)event.preventDefault();
   };
   const finishProfileBack=(event:PointerEvent<HTMLElement>)=>{
+    if(event.pointerType!=="mouse")return;
     const start=profileBackGesture.current;
     if(!start)return;
     const dx=event.clientX-start.x;
