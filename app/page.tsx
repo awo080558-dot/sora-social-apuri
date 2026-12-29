@@ -616,6 +616,7 @@ export default function HomePage(){
   const timelineScroll=useRef<HTMLDivElement|null>(null);
   const replyPageScroll=useRef<HTMLDivElement|null>(null);
   const horizontalGesture=useRef<{x:number;y:number}|null>(null);
+  const profileBackGesture=useRef<{x:number;y:number}|null>(null);
   const refreshGesture=useRef<{x:number;y:number;latestY:number;startedAt:number;active:boolean}|null>(null);
   const refreshingRef=useRef(false);
   const refreshTimers=useRef<number[]>([]);
@@ -1202,6 +1203,46 @@ export default function HomePage(){
       clearRefreshTimers();
     };
   },[view,currentAccountId]);
+  useEffect(()=>{
+    const surface=appSurface.current;
+    if(!surface||view!=="userProfile")return;
+    const beginBack=(event:globalThis.TouchEvent)=>{
+      if(event.touches.length!==1)return;
+      const target=event.target as HTMLElement;
+      if(target.closest("button,a,input,textarea,.metric-row"))return;
+      const touch=event.touches[0];
+      if(touch.clientX>48)return;
+      profileBackGesture.current={x:touch.clientX,y:touch.clientY};
+    };
+    const moveBack=(event:globalThis.TouchEvent)=>{
+      const start=profileBackGesture.current;
+      const touch=event.touches[0];
+      if(!start||!touch)return;
+      const dx=touch.clientX-start.x;
+      const dy=touch.clientY-start.y;
+      if(Math.abs(dy)>Math.abs(dx)*1.15||dx<0){profileBackGesture.current=null;return}
+      if(dx>=8)event.preventDefault();
+    };
+    const finishBack=(event:globalThis.TouchEvent)=>{
+      const start=profileBackGesture.current;
+      const touch=event.changedTouches[0];
+      const dx=start&&touch?touch.clientX-start.x:0;
+      const dy=start&&touch?touch.clientY-start.y:0;
+      profileBackGesture.current=null;
+      if(dx>=72&&Math.abs(dy)<Math.max(56,dx*.7))closeUserProfile();
+    };
+    surface.addEventListener("touchstart",beginBack,{passive:true});
+    surface.addEventListener("touchmove",moveBack,{passive:false});
+    surface.addEventListener("touchend",finishBack,{passive:true});
+    surface.addEventListener("touchcancel",finishBack,{passive:true});
+    return()=>{
+      surface.removeEventListener("touchstart",beginBack);
+      surface.removeEventListener("touchmove",moveBack);
+      surface.removeEventListener("touchend",finishBack);
+      surface.removeEventListener("touchcancel",finishBack);
+      profileBackGesture.current=null;
+    };
+  },[view,accountReturnView]);
   const openSearchHome=()=>{
     setKeyboardOpen(false);
     setQuery("");
@@ -1211,6 +1252,7 @@ export default function HomePage(){
     setView("search");
   };
   const openAccount=(account:Account,returnView:View="timeline")=>{setSelectedAccount(account);setAccountReturnView(returnView);setView("userProfile")};
+  const closeUserProfile=()=>{setSelectedAccount(null);setView(accountReturnView)};
   const openOwnDirectory=(nextView:"following"|"followers")=>{setDirectoryAccount(null);setView(nextView)};
   const openAccountDirectory=(nextView:"following"|"followers")=>{if(selectedAccount)setDirectoryAccount(selectedAccount);setView(nextView)};
   const isFollowing=(handle:string)=>followedHandles.includes(handle);
@@ -1410,7 +1452,7 @@ export default function HomePage(){
       </div>
     </form>}
 
-    {view==="userProfile"&&selectedAccount&&(()=>{const stats=accountSocialStats(selectedAccount);const recentPosts=accountRecentPosts(selectedAccount);const weatherMix=accountWeatherMix(selectedAccount);const bio=accountBioFor(selectedAccount);return <div className="profile-page other-profile"><div className={`other-cover cover-${selectedCoverIndex}`}><button onClick={()=>setView(accountReturnView)} aria-label="前の画面へ戻る"><ChevronLeft aria-hidden="true"/></button><span className="other-cover-shade" aria-hidden="true"/></div><div className="other-profile-main"><div className={`other-avatar ${selectedAccount.avatarClass?`generated-avatar avatar-${selectedAccount.avatarClass}`:""}`}>{selectedAccount.avatarClass?"":selectedAccount.avatar}</div><div className="other-profile-actions"><button className={`other-follow ${isFollowing(selectedAccount.handle)?"following":""}`} aria-pressed={isFollowing(selectedAccount.handle)} onClick={()=>toggleFollow(selectedAccount)}>{isFollowing(selectedAccount.handle)?"フォロー中":"フォローする"}</button></div><div className="other-profile-name-row"><h1>{selectedAccount.name}</h1><button className="other-message" aria-label={`${selectedAccount.name}にメッセージ`} onClick={()=>{const chatIndex=conversations.findIndex(chat=>chat.handle===selectedAccount.handle);setActiveChat(chatIndex>=0?chatIndex:null);setView("messages")}}><Mail/></button><div className="other-cover-weather" aria-label="直近10投稿の天気割合" title="直近10投稿の感情傾向"><span><Sun fill="currentColor"/><strong>{weatherMix[0]}%</strong></span><span><Cloud/><strong>{weatherMix[1]}%</strong></span><span><CloudRain/><strong>{weatherMix[2]}%</strong></span><span><Zap fill="currentColor"/><strong>{weatherMix[3]}%</strong></span></div></div><div className="other-profile-meta"><span>{selectedAccount.handle}</span><div className="other-counts"><button onClick={()=>openAccountDirectory("following")}><strong>{stats.following}</strong><span>フォロー中</span></button><button onClick={()=>openAccountDirectory("followers")}><strong>{stats.followers+(isFollowing(selectedAccount.handle)?1:0)}</strong><span>フォロワー</span></button></div></div><p>{bio}</p></div><div className="profile-feed timeline-area account-weather-feed">{recentPosts.map(post=>{const accountPost={...post,name:selectedAccount.name,handle:selectedAccount.handle,avatar:selectedAccount.avatar};return <article className="sora-post unified-post-card" key={`${selectedAccount.handle}-${post.id}`} onClick={event=>openReplyFromCard(event,accountPost)}><div className="post-head"><div className={`photo-avatar ${selectedAccount.avatarClass?`generated-avatar avatar-${selectedAccount.avatarClass}`:""}`}>{selectedAccount.avatarClass?"":selectedAccount.avatar}</div><div className="identity"><strong>{selectedAccount.name}</strong><span>{selectedAccount.handle}</span></div><time>{post.time}</time></div><p>{post.body}</p>{postActions(accountPost)}</article>})}</div></div>})()}
+    {view==="userProfile"&&selectedAccount&&(()=>{const stats=accountSocialStats(selectedAccount);const recentPosts=accountRecentPosts(selectedAccount);const weatherMix=accountWeatherMix(selectedAccount);const bio=accountBioFor(selectedAccount);return <div className="profile-page other-profile"><div className={`other-cover cover-${selectedCoverIndex}`}><button onClick={closeUserProfile} aria-label="前の画面へ戻る"><ChevronLeft aria-hidden="true"/></button><span className="other-cover-shade" aria-hidden="true"/></div><div className="other-profile-main"><div className={`other-avatar ${selectedAccount.avatarClass?`generated-avatar avatar-${selectedAccount.avatarClass}`:""}`}>{selectedAccount.avatarClass?"":selectedAccount.avatar}</div><div className="other-profile-actions"><button className={`other-follow ${isFollowing(selectedAccount.handle)?"following":""}`} aria-pressed={isFollowing(selectedAccount.handle)} onClick={()=>toggleFollow(selectedAccount)}>{isFollowing(selectedAccount.handle)?"フォロー中":"フォローする"}</button></div><div className="other-profile-name-row"><h1>{selectedAccount.name}</h1><button className="other-message" aria-label={`${selectedAccount.name}にメッセージ`} onClick={()=>{const chatIndex=conversations.findIndex(chat=>chat.handle===selectedAccount.handle);setActiveChat(chatIndex>=0?chatIndex:null);setView("messages")}}><Mail/></button><div className="other-cover-weather" aria-label="直近10投稿の天気割合" title="直近10投稿の感情傾向"><span><Sun fill="currentColor"/><strong>{weatherMix[0]}%</strong></span><span><Cloud/><strong>{weatherMix[1]}%</strong></span><span><CloudRain/><strong>{weatherMix[2]}%</strong></span><span><Zap fill="currentColor"/><strong>{weatherMix[3]}%</strong></span></div></div><div className="other-profile-meta"><span>{selectedAccount.handle}</span><div className="other-counts"><button onClick={()=>openAccountDirectory("following")}><strong>{stats.following}</strong><span>フォロー中</span></button><button onClick={()=>openAccountDirectory("followers")}><strong>{stats.followers+(isFollowing(selectedAccount.handle)?1:0)}</strong><span>フォロワー</span></button></div></div><p>{bio}</p></div><div className="profile-feed timeline-area account-weather-feed">{recentPosts.map(post=>{const accountPost={...post,name:selectedAccount.name,handle:selectedAccount.handle,avatar:selectedAccount.avatar};return <article className="sora-post unified-post-card" key={`${selectedAccount.handle}-${post.id}`} onClick={event=>openReplyFromCard(event,accountPost)}><div className="post-head"><div className={`photo-avatar ${selectedAccount.avatarClass?`generated-avatar avatar-${selectedAccount.avatarClass}`:""}`}>{selectedAccount.avatarClass?"":selectedAccount.avatar}</div><div className="identity"><strong>{selectedAccount.name}</strong><span>{selectedAccount.handle}</span></div><time>{post.time}</time></div><p>{post.body}</p>{postActions(accountPost)}</article>})}</div></div>})()}
 
     {view==="followAdd"&&<div className="follow-add-page">
       <header className="follow-add-head"><button onClick={()=>setView("profile")} aria-label="プロフィールへ戻る">‹</button><h1>フォロー</h1><button className="follow-all" aria-pressed={allRecommendationsFollowed} onClick={()=>{setFollowedHandles(current=>allRecommendationsFollowed?current.filter(handle=>!recommendedHandles.some(recommended=>recommended===handle)):[...new Set([...current,...recommendedHandles])]);notify(allRecommendationsFollowed?"おすすめのフォローを解除しました":"おすすめを一括フォローしました")}}>{allRecommendationsFollowed?"解除":"一括フォロー"}</button></header>
